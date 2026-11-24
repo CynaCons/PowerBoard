@@ -41,6 +41,13 @@
 - [x] Unit and Playwright checks [agent: claude]
 - [x] Release v0.3.0 [agent: claude]
 
+### v0.4.0 — Bulk card ops over MCP (owner request 2026-11-24)
+**Goal:** `board_batch` runs up to 50 card writes in one call, one lease and one save; atomic by default (REQ-PB-142).
+- [x] Bridge command over a staged board, `$n` refs to earlier ops [agent: claude]
+- [x] Shared tool definition in powerboard/mcp-tools; unit + MCP tests [agent: claude]
+- [ ] PowerScroll: add the same tool to powernote-mcp and its bridge (docs/POWERSCROLL_SYNC.md)
+- [ ] Release v0.4.0
+
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
 - [ ] PowerScroll: merge C1-C3 branches (feat/powerboard-branding) once the PowerScroll session can pause; then pin powerboard to the v0.1.0 tag

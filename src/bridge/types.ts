@@ -28,7 +28,7 @@ export class BridgeCommandError extends Error {
   }
 }
 
-/** The 17 board commands, named after their MCP tools. */
+/** The board commands, named after their MCP tools. */
 export type BoardCommandName =
   | 'board_list'
   | 'board_create'
@@ -50,7 +50,8 @@ export type BoardCommandName =
   | 'card_restore'
   | 'agent_status'
   | 'agent_leave'
-  | 'board_updates';
+  | 'board_updates'
+  | 'board_batch';
 
 // ── Board / card payloads ───────────────────────────────────
 
@@ -180,4 +181,46 @@ export interface AgentStatusResult {
 export interface AgentLeaveResult {
   me: string;
   boardId?: string;
+}
+
+// ── Batches (REQ-PB-142) ────────────────────────────────────
+
+/** The most ops one `board_batch` call may carry. */
+export const BOARD_BATCH_MAX_OPS = 50;
+
+/** The card write commands a `board_batch` op may name. */
+export const BOARD_BATCH_OPS = [
+  'card_create',
+  'card_update',
+  'card_claim',
+  'card_release',
+  'card_move',
+  'card_note',
+  'card_check',
+  'card_checklist_add',
+  'card_checklist_update',
+  'card_checklist_remove',
+  'card_checklist_move',
+  'card_checklist_set',
+  'card_archive',
+  'card_restore',
+] as const satisfies readonly BoardCommandName[];
+
+export type BoardBatchOpName = (typeof BOARD_BATCH_OPS)[number];
+
+/** What one op returned: a card summary, or the card plus its checklist. */
+export type BoardBatchOpResult = CardListEntry | ChecklistEditResult;
+
+/** One op's outcome when `atomic` is false. */
+export type BoardBatchOutcome =
+  | { ok: true; result: BoardBatchOpResult }
+  | { ok: false; error: { code: BridgeErrorCode; message: string } };
+
+export interface BoardBatchResult {
+  boardId: string;
+  atomic: boolean;
+  /** How many ops changed the board. */
+  applied: number;
+  /** One entry per op, in order: plain results when atomic, outcomes otherwise. */
+  results: BoardBatchOpResult[] | BoardBatchOutcome[];
 }

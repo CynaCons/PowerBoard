@@ -3,7 +3,7 @@
  *
  * Run with `npm run test:mcp-tools` (node --test). Covers:
  *  - REQ-PB-101: the module is plain ESM JS with no dependencies.
- *  - REQ-PB-103: the 17 board tool definitions, verbatim from the source.
+ *  - REQ-PB-103: the board tool definitions, verbatim from the source.
  *  - REQ-PB-131: the agent-name rules (NAME_REQUIRED / INVALID / generated names).
  *  - REQ-BOARD-014: `withAgentMe` records the actor.
  *  - REQ-BOARD-022: `board_updates` polling and its timeout.
@@ -29,7 +29,7 @@ import {
   withAgentMe,
 } from '../index.js';
 
-/** The 17 board tools, in the order powerscroll-mcp lists them. */
+/** The board tools, in the order powerscroll-mcp lists them. */
 const EXPECTED_TOOL_NAMES = [
   'board_list',
   'board_create',
@@ -52,6 +52,7 @@ const EXPECTED_TOOL_NAMES = [
   'agent_status',
   'agent_leave',
   'board_updates',
+  'board_batch',
 ];
 
 /** The board tools that only look (the four board names from READ_ONLY). */
@@ -110,14 +111,14 @@ test('REQ-PB-101 exports the shared constants', () => {
   assert.equal(GENERATED_NAME_RE.test('unnamed-1a2b3c4d'), true);
 });
 
-test('REQ-PB-103 defines the 21 board tools in source order with unique names', () => {
-  assert.equal(BOARD_TOOLS.length, 21);
+test('REQ-PB-103 REQ-PB-142 defines the 22 board tools in source order with unique names', () => {
+  assert.equal(BOARD_TOOLS.length, 22);
   assert.deepEqual(BOARD_TOOL_NAMES, EXPECTED_TOOL_NAMES);
   assert.deepEqual(
     BOARD_TOOLS.map((tool) => tool.name),
     EXPECTED_TOOL_NAMES,
   );
-  assert.equal(new Set(BOARD_TOOL_NAMES).size, 21);
+  assert.equal(new Set(BOARD_TOOL_NAMES).size, 22);
   for (const tool of BOARD_TOOLS) {
     assert.equal(typeof tool.description, 'string');
     assert.ok(tool.description.length > 0);
@@ -127,7 +128,7 @@ test('REQ-PB-103 defines the 21 board tools in source order with unique names', 
 });
 
 test('REQ-PB-131 every BOARD_ME tool has me in required, and only those do', () => {
-  assert.equal(BOARD_ME_TOOLS.size, 18);
+  assert.equal(BOARD_ME_TOOLS.size, 19);
   for (const tool of BOARD_TOOLS) {
     const required = tool.inputSchema.required || [];
     if (BOARD_ME_TOOLS.has(tool.name)) {
@@ -303,4 +304,21 @@ test('REQ-PB-103 the tool definitions match the source file', (t) => {
     // The whole definition, not just the schema: names, descriptions, JSON Schema.
     assert.equal(JSON.stringify(mine), JSON.stringify(theirs), mine.name + ' definition');
   }
+});
+
+test('REQ-PB-142 board_batch takes ops of card write tools only, and writes under the lease', () => {
+  const batch = BOARD_TOOLS.find((tool) => tool.name === 'board_batch');
+  assert.deepEqual(batch.inputSchema.required, ['boardId', 'ops', 'me']);
+  const ops = batch.inputSchema.properties.ops;
+  assert.equal(ops.maxItems, 50);
+  const allowed = ops.items.properties.tool.enum;
+  assert.equal(allowed.length, 14);
+  for (const name of allowed) {
+    assert.ok(BOARD_TOOL_NAMES.includes(name), name + ' should be a board tool');
+    assert.match(name, /^card_/);
+    assert.ok(!BOARD_READ_ONLY_TOOLS.has(name), name + ' should be a write tool');
+  }
+  assert.ok(!allowed.includes('card_get'));
+  assert.ok(!BOARD_READ_ONLY_TOOLS.has('board_batch'));
+  assert.deepEqual(withAgentMe('board_batch', { boardId: 'b', ops: [] }, 'feature-1').actor, 'feature-1');
 });

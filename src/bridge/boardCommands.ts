@@ -38,10 +38,14 @@ import {
   setChecklistItem,
   updateCard,
 } from '../core';
-import { BridgeCommandError } from './types';
+import { BOARD_BATCH_MAX_OPS, BOARD_BATCH_OPS, BridgeCommandError } from './types';
 import type {
   AgentLeaveResult,
   AgentStatusResult,
+  BoardBatchOpName,
+  BoardBatchOpResult,
+  BoardBatchOutcome,
+  BoardBatchResult,
   BoardCardDetail,
   BoardCommandName,
   BoardCreateResult,
@@ -53,6 +57,9 @@ import type {
   CheckItemEntry,
   ChecklistEditResult,
 } from './types';
+
+const BATCH_OPS = new Set<string>(BOARD_BATCH_OPS);
+const BATCH_REF_RE = /^\$(\d+)$/;
 
 const ACTOR_RE = /^[a-z0-9][a-z0-9._-]{0,39}$/;
 const COLUMNS = new Set<BoardColumnId>(BOARD_COLUMNS.map((column) => column.id));
@@ -705,6 +712,123 @@ export function createBoardCommands(
     };
   }
 
+  /**
+   * Runs card write ops on one board in a single call (REQ-PB-142).
+   *
+   * Each op runs through the ordinary command against a staged copy of the
+   * board, so validation and error messages are those of the single tools. The
+   * board is written once at the end: one save, one render, and no other
+   * agent's call in between. Atomic (the default) writes nothing when any op
+   * fails and names that op; with `atomic: false` failed ops are skipped and
+   * reported, and the rest are written. `card: "$n"` names the card that op n
+   * (0-based, earlier in the batch) returned, e.g. the card it created.
+   */
+  function boardBatch(params: Record<string, unknown>): BoardBatchResult {
+    const actor = requireActor(params);
+    const boardId = requireString(params, 'boardId');
+    const atomic = optionalBool(params, 'atomic') ?? true;
+    const ops = params.ops;
+    if (!Array.isArray(ops) || ops.length === 0 || ops.length > BOARD_BATCH_MAX_OPS) {
+      throw new BridgeCommandError(
+        'INVALID',
+        `"ops" must be an array of 1 to ${BOARD_BATCH_MAX_OPS} { tool, args } items`,
+      );
+    }
+    const planned = ops.map((op, index) => {
+      if (!op || typeof op !== 'object' || Array.isArray(op)) {
+        throw new BridgeCommandError('INVALID', `op ${index}: must be an object { tool, args }`);
+      }
+      const { tool, args } = op as Record<string, unknown>;
+      if (typeof tool !== 'string' || !BATCH_OPS.has(tool)) {
+        throw new BridgeCommandError(
+          'INVALID',
+          `op ${index}: "tool" must be one of ${BOARD_BATCH_OPS.join(', ')}`,
+        );
+      }
+      if (args !== undefined && (args === null || typeof args !== 'object' || Array.isArray(args))) {
+        throw new BridgeCommandError('INVALID', `op ${index} (${tool}): "args" must be an object`);
+      }
+      return { tool: tool as BoardBatchOpName, args: (args ?? {}) as Record<string, unknown> };
+    });
+
+    const ref = requireBoard(boardId);
+    let draft = ref.board;
+    const staged: BoardHostAdapter = {
+      listBoards: () => adapter.listBoards().map((item) => (item.id === boardId ? { ...item, board: draft } : item)),
+      getBoard: (id) => {
+        const found = adapter.getBoard(id);
+        return found && id === boardId ? { ...found, board: draft } : found;
+      },
+      updateBoard: (id, fn) => {
+        if (id !== boardId) {
+          throw new BridgeCommandError('UNSUPPORTED', 'A batch only changes its own board');
+        }
+        draft = fn(draft);
+      },
+      createBoard: () => {
+        throw new BridgeCommandError('UNSUPPORTED', 'A batch cannot create boards');
+      },
+      pageTitle: adapter.pageTitle ? (id) => adapter.pageTitle!(id) : undefined,
+    };
+    const actions: Array<{ boardId?: string; cardId?: string; status?: string }> = [];
+    const inner = createBoardCommands(staged, {
+      recordAction: (_actor, info) => {
+        actions.push(info ?? {});
+      },
+      leave: () => {},
+      lastBoardOf: (name) => presence?.lastBoardOf(name),
+    });
+
+    const cardIds: Array<string | undefined> = [];
+    const results: BoardBatchOpResult[] = [];
+    const outcomes: BoardBatchOutcome[] = [];
+    let applied = 0;
+
+    planned.forEach(({ tool, args }, index) => {
+      try {
+        for (const key of ['boardId', 'me', 'actor'] as const) {
+          const expected = key === 'boardId' ? boardId : actor;
+          if (args[key] !== undefined && args[key] !== expected) {
+            throw new BridgeCommandError(
+              'INVALID',
+              `"${key}" is set once on the batch; leave it out of the op`,
+            );
+          }
+        }
+        const opParams: Record<string, unknown> = { ...args, boardId, actor, me: actor };
+        const cardRef = typeof args.card === 'string' ? BATCH_REF_RE.exec(args.card.trim()) : null;
+        if (cardRef) {
+          const target = Number(cardRef[1]);
+          const cardId = target < index ? cardIds[target] : undefined;
+          if (!cardId) {
+            throw new BridgeCommandError(
+              'INVALID',
+              `"card": "${args.card}" must name an earlier op that succeeded`,
+            );
+          }
+          opParams.card = cardId;
+        }
+        const before = draft;
+        const result = inner[tool](opParams) as BoardBatchOpResult;
+        if (draft !== before) applied += 1;
+        cardIds[index] = result.id;
+        results.push(result);
+        outcomes.push({ ok: true, result });
+      } catch (err) {
+        if (!(err instanceof BridgeCommandError)) throw err;
+        const message = `op ${index} (${tool}): ${err.message}`;
+        if (atomic) throw new BridgeCommandError(err.code, message);
+        cardIds[index] = undefined;
+        outcomes.push({ ok: false, error: { code: err.code, message } });
+      }
+    });
+
+    if (applied > 0) adapter.updateBoard(boardId, () => draft);
+    if (actions.length === 0) actions.push({ boardId });
+    for (const info of actions) recordAction(actor, info);
+    return { boardId, atomic, applied, results: atomic ? results : outcomes };
+  }
+
   return {
     board_list: boardList,
     board_create: boardCreate,
@@ -727,5 +851,6 @@ export function createBoardCommands(
     agent_status: agentStatus,
     agent_leave: agentLeave,
     board_updates: boardUpdates,
+    board_batch: boardBatch,
   };
 }

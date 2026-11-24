@@ -94,6 +94,7 @@ export const BOARD_ME_TOOLS = new Set([
   'agent_status',
   'agent_leave',
   'board_updates',
+  'board_batch',
 ]);
 
 /**
@@ -109,7 +110,7 @@ export const BOARD_READ_ONLY_TOOLS = new Set([
 ]);
 
 /**
- * The 17 board tools, in source order, exactly as powerscroll-mcp lists them.
+ * The board tools, in source order, exactly as powerscroll-mcp lists them.
  * `me` is added to `required` below for the BOARD_ME_TOOLS entries.
  */
 export const BOARD_TOOLS = [
@@ -498,6 +499,66 @@ export const BOARD_TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'board_batch',
+    description:
+      'Run up to 50 card write ops on one board in a single call (REQ-PB-142): one save, ' +
+      'and no other agent gets in between. Each op is { tool, args }; args are that tool\'s ' +
+      'arguments without boardId and me. card:"$n" names the card op n returned (0-based), ' +
+      'e.g. the card an earlier card_create made. atomic (default true) writes nothing if any ' +
+      'op fails and names it ("op 2 (card_move): ..."); atomic:false skips failed ops and ' +
+      'returns {ok, result|error} per op. Use it to file a plan, move or archive many cards, ' +
+      'or create a card and claim it at once. ' +
+      BOARD_WORKFLOW,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        boardId: { type: 'string' },
+        ops: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 50,
+          items: {
+            type: 'object',
+            properties: {
+              tool: {
+                type: 'string',
+                enum: [
+                  'card_create',
+                  'card_update',
+                  'card_claim',
+                  'card_release',
+                  'card_move',
+                  'card_note',
+                  'card_check',
+                  'card_checklist_add',
+                  'card_checklist_update',
+                  'card_checklist_remove',
+                  'card_checklist_move',
+                  'card_checklist_set',
+                  'card_archive',
+                  'card_restore',
+                ],
+              },
+              args: {
+                type: 'object',
+                description: 'The tool\'s own arguments, without boardId and me.',
+              },
+            },
+            required: ['tool'],
+            additionalProperties: false,
+          },
+        },
+        atomic: {
+          type: 'boolean',
+          description: 'Default true: all ops or none. false: apply what succeeds, report the rest.',
+        },
+        me: ME_PROP,
+      },
+      required: ['boardId', 'ops'],
+      additionalProperties: false,
+    },
+  },
 ];
 
 // Board tools require `me`: the schema says so, so clients prompt for it.
@@ -508,7 +569,7 @@ for (const tool of BOARD_TOOLS) {
 }
 
 /**
- * The 17 board tool names, in the same order as BOARD_TOOLS. Servers use this to
+ * The board tool names, in the same order as BOARD_TOOLS. Servers use this to
  * decide which calls to route to the app, and to advertise them consistently.
  */
 export const BOARD_TOOL_NAMES = BOARD_TOOLS.map((tool) => tool.name);

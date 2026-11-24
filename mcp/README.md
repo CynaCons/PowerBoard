@@ -91,6 +91,7 @@ socket on their machine.
 | `agent_status` | One-line status for the agents strip; naming a card marks you active on it. |
 | `agent_leave` | Sign off: drop this name from the board's active agents. |
 | `board_updates` | Events after `since` (omit for cursor only). `mine` + `wait_seconds` long-polls the owner's replies. |
+| `board_batch` | Up to 50 card write ops on one board in one call and one save. `card: "$n"` names the card op n returned. Atomic by default; `atomic: false` applies what succeeds and reports each op. |
 | `bridge_status` | Who else is working on this board, and who holds it. Never blocked. |
 
 Every board tool requires `me`: your agent name (`^[a-z0-9][a-z0-9._-]{0,39}$`,

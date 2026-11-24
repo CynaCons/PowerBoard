@@ -89,6 +89,10 @@ The working loop is:
 5. Use `board_updates` with `mine: true` and `wait_seconds` to wait for a reply.
 6. Finish the work, then `card_move` to `done`; `agent_leave` signs off.
 
+For many changes at once (filing a plan, moving or archiving a set of cards),
+`board_batch` runs up to 50 card ops in one call and one save, and writes all of
+them or none.
+
 Several agents can connect; writes use a single-writer lease and reads remain
 available. A `LOCKED` response names the holder; use `bridge_status` to inspect it.
 Agent edits use the app's normal save pipeline. See the

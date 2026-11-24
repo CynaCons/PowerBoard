@@ -45,10 +45,10 @@ export interface BoardToolDefinition {
   inputSchema: BoardToolInputSchema;
 }
 
-/** The 17 board tools, in source order, with `me` already required where it applies. */
+/** The board tools, in source order, with `me` already required where it applies. */
 export declare const BOARD_TOOLS: BoardToolDefinition[];
 
-/** The 17 board tool names, in the same order as BOARD_TOOLS. */
+/** The board tool names, in the same order as BOARD_TOOLS. */
 export declare const BOARD_TOOL_NAMES: string[];
 
 /**

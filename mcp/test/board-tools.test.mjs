@@ -29,6 +29,7 @@ const BOARD_TOOLS = [
   'agent_status',
   'agent_leave',
   'board_updates',
+  'board_batch',
 ];
 
 let proc;
@@ -138,5 +139,22 @@ test('REQ-PB-130 board_updates long-polls until events arrive', async () => {
   assert.equal(payload.events[0].seq, 5);
   assert.ok(polls >= 3, `expected at least 3 polls, got ${polls}`);
   assert.ok(elapsed >= 1500, `poll loop should wait ~1s between tries, took ${elapsed}ms`);
+  board.close();
+});
+
+test('REQ-PB-142 board_batch reaches the app as one command carrying every op and me', async () => {
+  const board = connectApp(port);
+  await waitUntil(() => board.control.some((item) => item.type === 'agents'));
+  const ops = [
+    { tool: 'card_create', args: { title: 'One' } },
+    { tool: 'card_claim', args: { card: '$0' } },
+  ];
+  const result = await proc.call('board_batch', { boardId: 'board-1', ops });
+  assert.equal(result.isError, false, result.text);
+  const frames = board.frames.filter((item) => item.cmd === 'board_batch');
+  assert.equal(frames.length, 1);
+  assert.deepEqual(frames[0].params.ops, ops);
+  assert.equal(frames[0].params.actor, 'feature-1');
+  assert.equal(board.frames.some((item) => item.cmd === 'card_create'), false);
   board.close();
 });
