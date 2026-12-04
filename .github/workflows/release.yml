@@ -1,12 +1,35 @@
 name: Build & Release
 
+# Three ways in, one build (docs/RELEASING.md "Create the GitHub release"):
+#
+# - push to main: when package.json names a version that has no tag yet, the
+#   merge IS the release. The tag is created on GitHub's side, so releasing
+#   needs no machine that can push tags.
+# - workflow_dispatch: release a given ref whose version merged but was never
+#   tagged. Pass make_latest=false when backfilling an older version.
+# - push of a v* tag: the original path, kept so a hand-pushed tag still publishes.
 on:
   push:
+    branches: [main]
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit SHA or branch to release (its package.json names the version)"
+        required: true
+        default: main
+      make_latest:
+        description: "Mark this release as Latest"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -14,8 +37,43 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.sha }}
+          fetch-depth: 0
+
+      - name: Work out the version and whether it is already released
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          MCP_VERSION=$(node -p "require('./mcp/package.json').version")
+          if [ "$VERSION" != "$MCP_VERSION" ]; then
+            echo "package.json $VERSION and mcp/package.json $MCP_VERSION differ" >&2; exit 1
+          fi
+          TAG="v$VERSION"
+          SHA=$(git rev-parse HEAD)
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            # A hand-pushed tag must agree with the version it carries.
+            if [ "${{ github.ref_name }}" != "$TAG" ]; then
+              echo "tag ${{ github.ref_name }} does not match version $VERSION" >&2; exit 1
+            fi
+            SKIP=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && echo true || echo false)
+          else
+            # Never move a tag that published: an existing tag means this
+            # version is out, and the merge is an ordinary merge.
+            if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then SKIP=true; else SKIP=false; fi
+          fi
+          LATEST=true
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.make_latest }}" != "true" ]; then LATEST=false; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "version $VERSION, tag $TAG at $SHA, already released: $SKIP, latest: $LATEST"
 
       - uses: actions/setup-node@v4
+        if: steps.v.outputs.skip != 'true'
         with:
           node-version: 22
           cache: npm
@@ -23,19 +81,32 @@ jobs:
             package-lock.json
             mcp/package-lock.json
 
-      - run: npm ci
+      - if: steps.v.outputs.skip != 'true'
+        run: npm ci
 
-      - run: npm ci --prefix mcp
+      - if: steps.v.outputs.skip != 'true'
+        run: npm ci --prefix mcp
 
-      - run: npm test
+      - if: steps.v.outputs.skip != 'true'
+        run: npm test
 
-      - run: npm test --prefix mcp
+      - if: steps.v.outputs.skip != 'true'
+        run: npm test --prefix mcp
 
-      - run: npm run build
+      - if: steps.v.outputs.skip != 'true'
+        run: npm run build
 
-      - run: npm run build:app
+      - if: steps.v.outputs.skip != 'true'
+        run: npm run build:app
 
-      - name: Create GitHub Release
+      - name: Create GitHub Release (and its tag, when the tag does not exist yet)
+        if: steps.v.outputs.skip != 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" dist-app/PowerBoard.html --verify-tag --title "PowerBoard $GITHUB_REF_NAME" --generate-notes
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+          SHA: ${{ steps.v.outputs.sha }}
+          LATEST: ${{ steps.v.outputs.latest }}
+        run: |
+          gh release create "$TAG" dist-app/PowerBoard.html \
+            --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+            --title "PowerBoard $TAG" --generate-notes --latest="$LATEST"

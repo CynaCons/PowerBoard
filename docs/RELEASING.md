@@ -1,7 +1,7 @@
 # Releasing PowerBoard
 
 PowerBoard ships a GitHub release containing `PowerBoard.html` and two npm
-packages: `powerboard` and `powerboard-mcp`. The tag workflow creates the HTML
+packages: `powerboard` and `powerboard-mcp`. The release workflow creates the HTML
 release only. Publishing either npm package is a separate, manual owner step.
 
 ## Prepare a version
@@ -54,19 +54,20 @@ changed. Requirements and automated test references are in
 
 ## Create the GitHub release
 
-Commit the reviewed version changes, then create and push an intentional tag
-matching the package version:
+Merge the reviewed version change to `main`. That merge is the release:
+[the release workflow](../.github/workflows/release.yml) runs on every push to
+`main`, reads the version from `package.json` (it must equal
+`mcp/package.json`), and when no `v<version>` tag exists yet it installs the
+root and MCP dependencies with `npm ci`, runs both test suites, builds the
+library and app, then runs `gh release create --target <merge sha>`, which
+creates the tag on GitHub's side. No machine needs to push a tag. A merge that
+keeps an already-released version does nothing.
 
-```bash
-git tag -a v0.1.1 -m "PowerBoard v0.1.1"
-git push origin v0.1.1
-```
-
-[The release workflow](../.github/workflows/release.yml) runs on `v*` tag pushes.
-It installs the root and MCP dependencies with `npm ci`, runs both test suites,
-builds the library and app, then uses `gh release create` with `GITHUB_TOKEN`.
-The workflow needs `contents: write` and attaches `dist-app/PowerBoard.html` as
-`PowerBoard.html`, with generated release notes.
+Two other ways in: **Run workflow** (`workflow_dispatch`) with a `ref` releases a
+version that merged but was never tagged (`make_latest=false` when backfilling
+an older one), and a hand-pushed `v*` tag still publishes if it matches the
+version. The workflow needs `contents: write` and attaches
+`dist-app/PowerBoard.html` as `PowerBoard.html`, with generated release notes.
 
 Check that the workflow succeeded and the release has the HTML attachment.
 Download the attachment and confirm it opens offline. The stable download is
