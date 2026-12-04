@@ -36,6 +36,8 @@ interface CreateCardArgs {
   description?: string;
   labels?: string[];
   checklist?: Array<string | ChecklistEntry>;
+  /** Who holds the new card. Undefined leaves it unassigned. */
+  assignee?: string;
 }
 
 /** A checklist item as written by a person or an agent, before it has an id. */
@@ -197,6 +199,7 @@ export function createCard(
     createdAt: now,
     updatedAt: now,
   };
+  if (args.assignee) newCard.assignee = args.assignee;
 
   return appendEvent(
     {

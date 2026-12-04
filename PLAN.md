@@ -41,6 +41,11 @@
 - [x] Unit and Playwright checks [agent: claude]
 - [x] Release v0.3.0 [agent: claude]
 
+### v0.4.0 — Cards an agent creates are its own
+**Goal:** Port PowerScroll v0.99.4 (owner request 2026-12-04, asked for by his agents): a card an agent creates in doing, waiting or done is assigned to it; todo cards stay unassigned; an explicit `assignee` wins.
+- [x] `card_create` assigns the creating agent outside todo; `assignee` argument overrides [agent: claude]
+- [x] REQ-PB-142, unit checks, release v0.4.0 [agent: claude]
+
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
 - [ ] PowerScroll: merge C1-C3 branches (feat/powerboard-branding) once the PowerScroll session can pause; then pin powerboard to the v0.1.0 tag

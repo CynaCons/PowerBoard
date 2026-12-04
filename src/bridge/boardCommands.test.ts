@@ -405,3 +405,26 @@ describe('non-board pages (host pageTitle)', () => {
     expect(() => cmds.agent_leave({ actor: 'oc-x', me: 'oc-x', boardId: 'canvas-1' })).toThrow(/is not a board/);
   });
 });
+
+describe('card_create assignee REQ-PB-142', () => {
+  it('assigns the creating agent outside todo and leaves todo open', () => {
+    const { commands } = commandsFor([memoryBoard('b1', 'Board')]);
+    const make = (extra: Record<string, unknown>) =>
+      call<CardListEntry>(commands, 'card_create', { me: ACTOR, boardId: 'b1', title: 'T', ...extra });
+    expect(make({}).assignee).toBeUndefined();
+    expect(make({ column: 'todo' }).assignee).toBeUndefined();
+    expect(make({ column: 'doing' }).assignee).toBe(ACTOR);
+    expect(make({ column: 'waiting' }).assignee).toBe(ACTOR);
+    expect(make({ column: 'done' }).assignee).toBe(ACTOR);
+  });
+
+  it('lets an explicit assignee win', () => {
+    const { commands } = commandsFor([memoryBoard('b1', 'Board')]);
+    const make = (extra: Record<string, unknown>) =>
+      call<CardListEntry>(commands, 'card_create', { me: ACTOR, boardId: 'b1', title: 'T', ...extra });
+    expect(make({ column: 'doing', assignee: 'feature-2' }).assignee).toBe('feature-2');
+    expect(make({ column: 'todo', assignee: 'feature-2' }).assignee).toBe('feature-2');
+    expect(make({ column: 'doing', assignee: '' }).assignee).toBeUndefined();
+    expect(make({ column: 'waiting', assignee: null }).assignee).toBeUndefined();
+  });
+});

@@ -376,6 +376,23 @@ export function createBoardCommands(
     };
   }
 
+  /**
+   * Who a card an agent creates is assigned to (REQ-PB-142): the agent itself,
+   * unless the card goes to To do, which stays open for anyone to pick up. An
+   * explicit "assignee" wins: a name assigns that name, "" or null leaves it unassigned.
+   */
+  function createAssignee(
+    params: Record<string, unknown>,
+    column: BoardColumnId,
+    actor: string,
+  ): string | undefined {
+    if (Object.prototype.hasOwnProperty.call(params, 'assignee')) {
+      const explicit = optionalString(params, 'assignee')?.trim();
+      return explicit ? explicit : undefined;
+    }
+    return column === 'todo' ? undefined : actor;
+  }
+
   function cardCreate(params: Record<string, unknown>): CardListEntry {
     const actor = requireActor(params);
     const boardId = requireString(params, 'boardId');
@@ -384,11 +401,17 @@ export function createBoardCommands(
     const description = optionalString(params, 'description');
     const labels = optionalStringList(params, 'labels');
     const checklist = optionalChecklistEntries(params, 'checklist');
+    const assignee = createAssignee(params, column, actor);
     const now = Date.now();
     let createdNumber = 0;
     const board = editBoard(boardId, actor, undefined, (current) => {
       createdNumber = current.nextNumber;
-      return createCard(current, { title, column, description, labels, checklist }, actor, now);
+      return createCard(
+        current,
+        { title, column, description, labels, checklist, assignee },
+        actor,
+        now,
+      );
     });
     const card = board.cards.find((item) => item.number === createdNumber)!;
     recordAction(actor, { boardId, cardId: card.id });

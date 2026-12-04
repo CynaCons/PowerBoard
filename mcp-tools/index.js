@@ -168,6 +168,8 @@ export const BOARD_TOOLS = [
     name: 'card_create',
     description:
       'Create a card on a board. Returns the card including its number. Default column is todo. ' +
+      'A card created in doing, waiting or done is assigned to you; a todo card stays unassigned ' +
+      'so anyone can pick it up. Pass "assignee" to choose otherwise ("" leaves it unassigned). ' +
       BOARD_WORKFLOW,
     inputSchema: {
       type: 'object',
@@ -183,6 +185,12 @@ export const BOARD_TOOLS = [
           description:
             'Checklist items: titles, or { text, done?, depth? } where depth 0-3 nests an item ' +
             'under the one above it.',
+        },
+        assignee: {
+          type: ['string', 'null'],
+          description:
+            'Who holds the card. Default: you, unless the column is todo (then nobody). ' +
+            '"" or null leaves it unassigned.',
         },
         me: ME_PROP,
       },
