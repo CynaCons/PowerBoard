@@ -99,6 +99,12 @@ jobs:
       - if: steps.v.outputs.skip != 'true'
         run: npm run build:app
 
+      # The MCP server as a tarball, so `npx -y <release url>` works without npm.
+      - name: Pack powerboard-mcp
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          cd mcp && npm pack --silent && mv powerboard-mcp-*.tgz ../powerboard-mcp.tgz
+
       - name: Create GitHub Release (and its tag, when the tag does not exist yet)
         if: steps.v.outputs.skip != 'true'
         env:
@@ -107,6 +113,6 @@ jobs:
           SHA: ${{ steps.v.outputs.sha }}
           LATEST: ${{ steps.v.outputs.latest }}
         run: |
-          gh release create "$TAG" dist-app/PowerBoard.html \
+          gh release create "$TAG" dist-app/PowerBoard.html powerboard-mcp.tgz \
             --repo "$GITHUB_REPOSITORY" --target "$SHA" \
             --title "PowerBoard $TAG" --generate-notes --latest="$LATEST"

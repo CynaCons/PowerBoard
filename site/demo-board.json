@@ -1,0 +1,920 @@
+{
+  "format": "powerboard",
+  "version": 1,
+  "title": "Pulse",
+  "boards": [
+    {
+      "id": "pulse-board",
+      "title": "Pulse: release board",
+      "board": {
+        "cards": [
+          {
+            "id": "pulse-01",
+            "number": 1,
+            "title": "Scaffold the monorepo",
+            "description": "pnpm workspace with `apps/web`, `apps/worker` and `packages/db`. CI runs lint, typecheck and tests on every push.",
+            "column": "done",
+            "order": 3,
+            "assignee": "claude",
+            "labels": [
+              "infra"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-01-i1",
+                "text": "Workspace and shared tsconfig",
+                "done": true
+              },
+              {
+                "id": "pulse-01-i2",
+                "text": "GitHub Actions: lint, typecheck, test",
+                "done": true
+              },
+              {
+                "id": "pulse-01-i3",
+                "text": "Dev containers for Postgres and Redis",
+                "done": true
+              }
+            ],
+            "notes": [
+              {
+                "id": "pulse-01-n1",
+                "author": "claude",
+                "at": 1796289600000,
+                "text": "CI is green on main. `pnpm dev` starts web, worker and both containers."
+              }
+            ],
+            "createdBy": "you",
+            "createdAt": 1796287200000,
+            "updatedAt": 1796289720000
+          },
+          {
+            "id": "pulse-02",
+            "number": 2,
+            "title": "Incident data model",
+            "description": "An incident has a status (investigating, identified, monitoring, resolved), affected components and a list of timestamped updates.",
+            "column": "done",
+            "order": 2,
+            "assignee": "claude",
+            "labels": [
+              "api"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-02-i1",
+                "text": "Schema and migration",
+                "done": true
+              },
+              {
+                "id": "pulse-02-i2",
+                "text": "Status transitions with guard rails",
+                "done": true
+              },
+              {
+                "id": "pulse-02-i3",
+                "text": "Seed data for local dev",
+                "done": true
+              }
+            ],
+            "notes": [],
+            "createdBy": "you",
+            "createdAt": 1796290200000,
+            "updatedAt": 1796299800000
+          },
+          {
+            "id": "pulse-03",
+            "number": 3,
+            "title": "Uptime check worker",
+            "description": "HTTP probes every 30 s from three regions. Two failures in a row open an incident; three passes close it.",
+            "column": "done",
+            "order": 1,
+            "assignee": "gemini",
+            "labels": [
+              "api"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-03-i1",
+                "text": "Probe scheduler",
+                "done": true
+              },
+              {
+                "id": "pulse-03-i2",
+                "text": "Retry and timeout policy",
+                "done": true
+              },
+              {
+                "id": "pulse-03-i3",
+                "text": "Open and close incidents automatically",
+                "done": true
+              },
+              {
+                "id": "pulse-03-i4",
+                "text": "Unit tests for flapping checks",
+                "done": true
+              }
+            ],
+            "notes": [
+              {
+                "id": "pulse-03-n1",
+                "author": "gemini",
+                "at": 1796371200000,
+                "text": "Flapping guard added: a check has to fail twice in a row before it counts."
+              }
+            ],
+            "createdBy": "you",
+            "createdAt": 1796290500000,
+            "updatedAt": 1796371800000
+          },
+          {
+            "id": "pulse-04",
+            "number": 4,
+            "title": "Status page layout",
+            "description": "Header with overall status, one row per component with a 90-day uptime bar, incident history below.",
+            "column": "done",
+            "order": 0,
+            "assignee": "aider",
+            "labels": [
+              "web"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-04-i1",
+                "text": "Overall status banner",
+                "done": true
+              },
+              {
+                "id": "pulse-04-i2",
+                "text": "Component rows with 90-day bars",
+                "done": true
+              },
+              {
+                "id": "pulse-04-i3",
+                "text": "Responsive down to 360 px",
+                "done": true
+              }
+            ],
+            "notes": [],
+            "createdBy": "you",
+            "createdAt": 1796305200000,
+            "updatedAt": 1796383800000
+          },
+          {
+            "id": "pulse-05",
+            "number": 5,
+            "title": "Incident timeline on the public page",
+            "description": "Each incident shows its updates newest first, with the status at each step. Uses the incident model.",
+            "column": "doing",
+            "order": 1,
+            "assignee": "aider",
+            "labels": [
+              "web"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-05-i1",
+                "text": "Timeline component",
+                "done": true
+              },
+              {
+                "id": "pulse-05-i2",
+                "text": "Status chips",
+                "done": true
+              },
+              {
+                "id": "pulse-05-i3",
+                "text": "Relative times (\"12 min ago\")",
+                "done": false
+              },
+              {
+                "id": "pulse-05-i4",
+                "text": "Collapse resolved incidents",
+                "done": false
+              },
+              {
+                "id": "pulse-05-i5",
+                "text": "Older than 7 days folded",
+                "done": false,
+                "depth": 1
+              },
+              {
+                "id": "pulse-05-i6",
+                "text": "\"Show all\" link",
+                "done": false,
+                "depth": 1
+              }
+            ],
+            "notes": [
+              {
+                "id": "pulse-05-n1",
+                "author": "aider",
+                "at": 1796455500000,
+                "text": "Timeline renders from seed data. Working on relative times next."
+              }
+            ],
+            "createdBy": "you",
+            "createdAt": 1796384400000,
+            "updatedAt": 1796460960000,
+            "dependsOn": [
+              "pulse-02",
+              "pulse-04"
+            ]
+          },
+          {
+            "id": "pulse-06",
+            "number": 6,
+            "title": "Slack and email notifications",
+            "description": "Subscribers get a message when an incident opens, changes status or resolves.",
+            "column": "doing",
+            "order": 0,
+            "assignee": "gemini",
+            "labels": [
+              "api"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-06-i1",
+                "text": "Notifier interface",
+                "done": true
+              },
+              {
+                "id": "pulse-06-i2",
+                "text": "Slack webhook adapter",
+                "done": true
+              },
+              {
+                "id": "pulse-06-i3",
+                "text": "Email adapter (SMTP)",
+                "done": false
+              },
+              {
+                "id": "pulse-06-i4",
+                "text": "Digest for subscribers who mute updates",
+                "done": false
+              },
+              {
+                "id": "pulse-06-i5",
+                "text": "Rate limit: one message per incident per 5 min",
+                "done": false
+              }
+            ],
+            "notes": [
+              {
+                "id": "pulse-06-n1",
+                "author": "gemini",
+                "at": 1796457600000,
+                "text": "Slack messages go out on open and resolve. Email next."
+              }
+            ],
+            "createdBy": "you",
+            "createdAt": 1796372400000,
+            "updatedAt": 1796461080000,
+            "dependsOn": [
+              "pulse-03"
+            ]
+          },
+          {
+            "id": "pulse-07",
+            "number": 7,
+            "title": "Response-time chart per region",
+            "description": "p50 and p95 for the last 24 h, one line per region, on the component detail page.",
+            "column": "doing",
+            "order": 2,
+            "assignee": "claude",
+            "labels": [
+              "web"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-07-i1",
+                "text": "Aggregate query (5-min buckets)",
+                "done": true
+              },
+              {
+                "id": "pulse-07-i2",
+                "text": "Chart component",
+                "done": false
+              },
+              {
+                "id": "pulse-07-i3",
+                "text": "Empty and loading states",
+                "done": false
+              },
+              {
+                "id": "pulse-07-i4",
+                "text": "Region legend",
+                "done": false
+              }
+            ],
+            "notes": [],
+            "createdBy": "you",
+            "createdAt": 1796377200000,
+            "updatedAt": 1796460780000,
+            "dependsOn": [
+              "pulse-03"
+            ]
+          },
+          {
+            "id": "pulse-08",
+            "number": 8,
+            "title": "Custom domain with TLS",
+            "description": "Let a team serve its status page from `status.theirdomain.com`, with certificates issued and renewed automatically.",
+            "column": "waiting",
+            "order": 0,
+            "assignee": "claude",
+            "labels": [
+              "infra"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-08-i1",
+                "text": "CNAME verification flow",
+                "done": true
+              },
+              {
+                "id": "pulse-08-i2",
+                "text": "ACME certificate issuance",
+                "done": false
+              },
+              {
+                "id": "pulse-08-i3",
+                "text": "Provider API for automatic records",
+                "done": false
+              }
+            ],
+            "notes": [
+              {
+                "id": "pulse-08-n1",
+                "author": "claude",
+                "at": 1796459400000,
+                "text": "Verification works by CNAME. Automatic records need a provider API, so I need a pick before going on."
+              }
+            ],
+            "question": "Which DNS provider should I support first: Cloudflare or Route 53?",
+            "createdBy": "you",
+            "createdAt": 1796389200000,
+            "updatedAt": 1796459460000
+          },
+          {
+            "id": "pulse-09",
+            "number": 9,
+            "title": "Pricing page copy",
+            "description": "Free for one page and five checks. Team plan for more. Draft is in the Standups page.",
+            "column": "waiting",
+            "order": 1,
+            "assignee": "you",
+            "labels": [
+              "docs"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-09-i1",
+                "text": "Draft",
+                "done": true
+              },
+              {
+                "id": "pulse-09-i2",
+                "text": "Review with a friendly customer",
+                "done": false
+              }
+            ],
+            "notes": [],
+            "createdBy": "you",
+            "createdAt": 1796407200000,
+            "updatedAt": 1796425320000
+          },
+          {
+            "id": "pulse-10",
+            "number": 10,
+            "title": "Public read-only API for incidents",
+            "description": "`GET /v1/incidents` and `GET /v1/components`, cached for 30 s, so teams can embed their status elsewhere.",
+            "column": "todo",
+            "order": 0,
+            "labels": [
+              "api"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-10-i1",
+                "text": "Endpoints and pagination",
+                "done": false
+              },
+              {
+                "id": "pulse-10-i2",
+                "text": "OpenAPI document",
+                "done": false
+              },
+              {
+                "id": "pulse-10-i3",
+                "text": "Cache headers",
+                "done": false
+              }
+            ],
+            "notes": [],
+            "createdBy": "you",
+            "createdAt": 1796395200000,
+            "updatedAt": 1796395200000,
+            "dependsOn": [
+              "pulse-02"
+            ]
+          },
+          {
+            "id": "pulse-11",
+            "number": 11,
+            "title": "Scheduled maintenance windows",
+            "description": "Announce planned downtime ahead of time; checks inside the window do not open incidents.",
+            "column": "todo",
+            "order": 1,
+            "labels": [
+              "api"
+            ],
+            "checklist": [],
+            "notes": [],
+            "createdBy": "you",
+            "createdAt": 1796401200000,
+            "updatedAt": 1796401200000,
+            "dependsOn": [
+              "pulse-10"
+            ]
+          },
+          {
+            "id": "pulse-12",
+            "number": 12,
+            "title": "Load test the check worker",
+            "description": "Ten thousand checks at a 30 s interval on one worker. Find where it falls over.",
+            "column": "todo",
+            "order": 2,
+            "labels": [
+              "infra"
+            ],
+            "checklist": [
+              {
+                "id": "pulse-12-i1",
+                "text": "k6 script",
+                "done": false
+              },
+              {
+                "id": "pulse-12-i2",
+                "text": "Run against staging",
+                "done": false
+              },
+              {
+                "id": "pulse-12-i3",
+                "text": "Write up the numbers",
+                "done": false
+              }
+            ],
+            "notes": [],
+            "createdBy": "gemini",
+            "createdAt": 1796419200000,
+            "updatedAt": 1796419200000,
+            "dependsOn": [
+              "pulse-03"
+            ]
+          },
+          {
+            "id": "pulse-13",
+            "number": 13,
+            "title": "Dark theme for the status page",
+            "description": "Follow the visitor's system setting. Keep the status colours readable on both.",
+            "column": "todo",
+            "order": 3,
+            "labels": [
+              "web"
+            ],
+            "checklist": [],
+            "notes": [],
+            "createdBy": "you",
+            "createdAt": 1796422200000,
+            "updatedAt": 1796422200000
+          },
+          {
+            "id": "pulse-14",
+            "number": 14,
+            "title": "Self-hosting guide",
+            "description": "Docker Compose file, environment variables, and how to point the worker at your own SMTP server.",
+            "column": "todo",
+            "order": 4,
+            "labels": [
+              "docs"
+            ],
+            "checklist": [],
+            "notes": [],
+            "createdBy": "you",
+            "createdAt": 1796431200000,
+            "updatedAt": 1796431200000,
+            "dependsOn": [
+              "pulse-06"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "seq": 1,
+            "at": 1796287200000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-01"
+          },
+          {
+            "seq": 2,
+            "at": 1796287800000,
+            "actor": "claude",
+            "type": "claimed",
+            "cardId": "pulse-01"
+          },
+          {
+            "seq": 3,
+            "at": 1796287860000,
+            "actor": "claude",
+            "type": "moved",
+            "cardId": "pulse-01",
+            "from": "todo",
+            "to": "doing"
+          },
+          {
+            "seq": 4,
+            "at": 1796289480000,
+            "actor": "claude",
+            "type": "checked",
+            "cardId": "pulse-01"
+          },
+          {
+            "seq": 5,
+            "at": 1796289600000,
+            "actor": "claude",
+            "type": "noted",
+            "cardId": "pulse-01"
+          },
+          {
+            "seq": 6,
+            "at": 1796289720000,
+            "actor": "claude",
+            "type": "moved",
+            "cardId": "pulse-01",
+            "from": "doing",
+            "to": "done"
+          },
+          {
+            "seq": 7,
+            "at": 1796290200000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-02"
+          },
+          {
+            "seq": 8,
+            "at": 1796290500000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-03"
+          },
+          {
+            "seq": 9,
+            "at": 1796290800000,
+            "actor": "claude",
+            "type": "claimed",
+            "cardId": "pulse-02"
+          },
+          {
+            "seq": 10,
+            "at": 1796290860000,
+            "actor": "claude",
+            "type": "moved",
+            "cardId": "pulse-02",
+            "from": "todo",
+            "to": "doing"
+          },
+          {
+            "seq": 11,
+            "at": 1796299200000,
+            "actor": "claude",
+            "type": "checked",
+            "cardId": "pulse-02"
+          },
+          {
+            "seq": 12,
+            "at": 1796299200000,
+            "actor": "gemini",
+            "type": "claimed",
+            "cardId": "pulse-03"
+          },
+          {
+            "seq": 13,
+            "at": 1796299260000,
+            "actor": "gemini",
+            "type": "moved",
+            "cardId": "pulse-03",
+            "from": "todo",
+            "to": "doing"
+          },
+          {
+            "seq": 14,
+            "at": 1796299800000,
+            "actor": "claude",
+            "type": "moved",
+            "cardId": "pulse-02",
+            "from": "doing",
+            "to": "done"
+          },
+          {
+            "seq": 15,
+            "at": 1796305200000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-04"
+          },
+          {
+            "seq": 16,
+            "at": 1796317200000,
+            "actor": "aider",
+            "type": "claimed",
+            "cardId": "pulse-04"
+          },
+          {
+            "seq": 17,
+            "at": 1796317260000,
+            "actor": "aider",
+            "type": "moved",
+            "cardId": "pulse-04",
+            "from": "todo",
+            "to": "doing"
+          },
+          {
+            "seq": 18,
+            "at": 1796365200000,
+            "actor": "gemini",
+            "type": "checked",
+            "cardId": "pulse-03"
+          },
+          {
+            "seq": 19,
+            "at": 1796371200000,
+            "actor": "gemini",
+            "type": "noted",
+            "cardId": "pulse-03"
+          },
+          {
+            "seq": 20,
+            "at": 1796371800000,
+            "actor": "gemini",
+            "type": "moved",
+            "cardId": "pulse-03",
+            "from": "doing",
+            "to": "done"
+          },
+          {
+            "seq": 21,
+            "at": 1796372400000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-06"
+          },
+          {
+            "seq": 22,
+            "at": 1796377200000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-07"
+          },
+          {
+            "seq": 23,
+            "at": 1796383200000,
+            "actor": "aider",
+            "type": "checked",
+            "cardId": "pulse-04"
+          },
+          {
+            "seq": 24,
+            "at": 1796383800000,
+            "actor": "aider",
+            "type": "moved",
+            "cardId": "pulse-04",
+            "from": "doing",
+            "to": "done"
+          },
+          {
+            "seq": 25,
+            "at": 1796384400000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-05"
+          },
+          {
+            "seq": 26,
+            "at": 1796389200000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-08"
+          },
+          {
+            "seq": 27,
+            "at": 1796395200000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-10"
+          },
+          {
+            "seq": 28,
+            "at": 1796401200000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-11"
+          },
+          {
+            "seq": 29,
+            "at": 1796407200000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-09"
+          },
+          {
+            "seq": 30,
+            "at": 1796407800000,
+            "actor": "you",
+            "type": "moved",
+            "cardId": "pulse-09",
+            "from": "todo",
+            "to": "doing"
+          },
+          {
+            "seq": 31,
+            "at": 1796419200000,
+            "actor": "gemini",
+            "type": "created",
+            "cardId": "pulse-12"
+          },
+          {
+            "seq": 32,
+            "at": 1796422200000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-13"
+          },
+          {
+            "seq": 33,
+            "at": 1796425200000,
+            "actor": "you",
+            "type": "checked",
+            "cardId": "pulse-09"
+          },
+          {
+            "seq": 34,
+            "at": 1796425320000,
+            "actor": "you",
+            "type": "moved",
+            "cardId": "pulse-09",
+            "from": "doing",
+            "to": "waiting"
+          },
+          {
+            "seq": 35,
+            "at": 1796431200000,
+            "actor": "you",
+            "type": "created",
+            "cardId": "pulse-14"
+          },
+          {
+            "seq": 36,
+            "at": 1796437200000,
+            "actor": "gemini",
+            "type": "claimed",
+            "cardId": "pulse-06"
+          },
+          {
+            "seq": 37,
+            "at": 1796437260000,
+            "actor": "gemini",
+            "type": "moved",
+            "cardId": "pulse-06",
+            "from": "todo",
+            "to": "doing"
+          },
+          {
+            "seq": 38,
+            "at": 1796443200000,
+            "actor": "aider",
+            "type": "claimed",
+            "cardId": "pulse-05"
+          },
+          {
+            "seq": 39,
+            "at": 1796443260000,
+            "actor": "aider",
+            "type": "moved",
+            "cardId": "pulse-05",
+            "from": "todo",
+            "to": "doing"
+          },
+          {
+            "seq": 40,
+            "at": 1796446800000,
+            "actor": "claude",
+            "type": "claimed",
+            "cardId": "pulse-08"
+          },
+          {
+            "seq": 41,
+            "at": 1796446860000,
+            "actor": "claude",
+            "type": "moved",
+            "cardId": "pulse-08",
+            "from": "todo",
+            "to": "doing"
+          },
+          {
+            "seq": 42,
+            "at": 1796449200000,
+            "actor": "gemini",
+            "type": "checked",
+            "cardId": "pulse-06"
+          },
+          {
+            "seq": 43,
+            "at": 1796452200000,
+            "actor": "claude",
+            "type": "checked",
+            "cardId": "pulse-08"
+          },
+          {
+            "seq": 44,
+            "at": 1796452800000,
+            "actor": "aider",
+            "type": "checked",
+            "cardId": "pulse-05"
+          },
+          {
+            "seq": 45,
+            "at": 1796454000000,
+            "actor": "claude",
+            "type": "claimed",
+            "cardId": "pulse-07"
+          },
+          {
+            "seq": 46,
+            "at": 1796454060000,
+            "actor": "claude",
+            "type": "moved",
+            "cardId": "pulse-07",
+            "from": "todo",
+            "to": "doing"
+          },
+          {
+            "seq": 47,
+            "at": 1796455500000,
+            "actor": "aider",
+            "type": "noted",
+            "cardId": "pulse-05"
+          },
+          {
+            "seq": 48,
+            "at": 1796457600000,
+            "actor": "gemini",
+            "type": "noted",
+            "cardId": "pulse-06"
+          },
+          {
+            "seq": 49,
+            "at": 1796459400000,
+            "actor": "claude",
+            "type": "noted",
+            "cardId": "pulse-08"
+          },
+          {
+            "seq": 50,
+            "at": 1796459460000,
+            "actor": "claude",
+            "type": "moved",
+            "cardId": "pulse-08",
+            "from": "doing",
+            "to": "waiting"
+          },
+          {
+            "seq": 51,
+            "at": 1796460780000,
+            "actor": "claude",
+            "type": "checked",
+            "cardId": "pulse-07"
+          },
+          {
+            "seq": 52,
+            "at": 1796460960000,
+            "actor": "aider",
+            "type": "checked",
+            "cardId": "pulse-05"
+          },
+          {
+            "seq": 53,
+            "at": 1796461080000,
+            "actor": "gemini",
+            "type": "updated",
+            "cardId": "pulse-06"
+          }
+        ],
+        "nextNumber": 15,
+        "nextSeq": 54
+      }
+    }
+  ],
+  "activeBoardId": "pulse-board"
+}

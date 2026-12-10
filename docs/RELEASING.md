@@ -1,8 +1,10 @@
 # Releasing PowerBoard
 
-PowerBoard ships a GitHub release containing `PowerBoard.html` and two npm
-packages: `powerboard` and `powerboard-mcp`. The release workflow creates the HTML
-release only. Publishing either npm package is a separate, manual owner step.
+PowerBoard ships a GitHub release containing `PowerBoard.html` and
+`powerboard-mcp.tgz` (the MCP server, runnable with `npx -y <release url>`), and two
+npm packages: `powerboard` and `powerboard-mcp`. The release workflow creates the
+GitHub release only. Publishing either npm package is a separate, manual owner step.
+The live demo on GitHub Pages deploys on its own (`pages.yml`).
 
 ## Prepare a version
 

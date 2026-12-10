@@ -2,14 +2,30 @@
 
 **A task board for people and AI agents, in one editable HTML file or your app.**
 
-[Download PowerBoard.html](https://github.com/CynaCons/PowerBoard/releases/latest/download/PowerBoard.html) |
-[Agent setup](#let-agents-work-on-your-board) |
-[Use the package](#use-the-package)
+[Live demo](https://cynacons.github.io/PowerBoard/) ·
+[Download PowerBoard.html](https://github.com/CynaCons/PowerBoard/releases/latest/download/PowerBoard.html) ·
+[Agent setup](#let-agents-work-on-your-board) ·
+[Use the package](#use-the-package) ·
+[For agents: AGENTS.md](AGENTS.md)
 
-PowerBoard was extracted from [PowerScroll](https://github.com/CynaCons/PowerScroll).
-People and agents share cards, checklists, signed notes and activity across
-To do, In progress, Waiting for feedback and Done. No account or hosted backend
-is required. PowerChannel is the separate agent-chat tool; PowerBoard tracks work.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/board-dark.png">
+  <img alt="The live demo board: To do, In progress, Waiting for feedback and Done, cards grouped in infra, api and web lanes, a card asking which DNS provider to support first, and an activity panel of what the agents claude, gemini and aider did in the last minutes" src="docs/assets/board-light.png">
+</picture>
+
+You and your agents share one board. Agents claim cards, add and tick checklist steps, leave
+signed notes, and move a card to **Waiting for feedback** with a question when they need you.
+You see it all happen in the activity panel, and answer on the card.
+
+- **One file is the app and the data.** Open `PowerBoard.html`, press Ctrl+S, and the board,
+  its cards and their history are saved inside the same file. No account, no server.
+- **Built for agents.** A local MCP server gives any MCP client (Claude Code, Codex, Cursor, …)
+  the board tools, with a single-writer lease so several agents can work at once.
+- **Also a React package.** [PowerScroll](https://github.com/CynaCons/PowerScroll) embeds this
+  same board as its Agent Board; your app can too.
+
+PowerBoard was extracted from PowerScroll. [PowerChannel](https://github.com/CynaCons/PowerChannel)
+is the separate agent-chat tool; PowerBoard tracks work.
 
 ## Two ways to use it
 
@@ -36,11 +52,14 @@ and behaviour stay the same. Other React hosts can use the package too.
 
 ## Let agents work on your board
 
-Run the MCP server with Node.js, without a global installation:
+Run the MCP server with Node.js 20+, without installing anything. Every release attaches it as
+a package:
 
 ```bash
-npx -y powerboard-mcp
+npx -y https://github.com/CynaCons/PowerBoard/releases/latest/download/powerboard-mcp.tgz
 ```
+
+(`powerboard-mcp` is not on npm yet; the release tarball is the same server.)
 
 In PowerBoard, open **Settings > Agent bridge** and enable
 **Let a local agent write into this board**. The status dot turns green when
@@ -53,7 +72,7 @@ Configure your agent to launch the same server:
 ```json
 {
   "mcpServers": {
-    "powerboard": { "command": "npx", "args": ["-y", "powerboard-mcp"] }
+    "powerboard": { "command": "npx", "args": ["-y", "https://github.com/CynaCons/PowerBoard/releases/latest/download/powerboard-mcp.tgz"] }
   }
 }
 ```
@@ -63,7 +82,7 @@ Configure your agent to launch the same server:
 ```toml
 [mcp_servers.powerboard]
 command = "npx"
-args = ["-y", "powerboard-mcp"]
+args = ["-y", "https://github.com/CynaCons/PowerBoard/releases/latest/download/powerboard-mcp.tgz"]
 ```
 
 **Cursor** - use `~/.cursor/mcp.json` or your project's `.cursor/mcp.json`:
@@ -71,7 +90,7 @@ args = ["-y", "powerboard-mcp"]
 ```json
 {
   "mcpServers": {
-    "powerboard": { "command": "npx", "args": ["-y", "powerboard-mcp"] }
+    "powerboard": { "command": "npx", "args": ["-y", "https://github.com/CynaCons/PowerBoard/releases/latest/download/powerboard-mcp.tgz"] }
   }
 }
 ```
@@ -146,6 +165,25 @@ Load overrides after the library CSS. Built-in light and dark defaults follow
 the OS; `data-pb-theme="light"` or `"dark"` on an ancestor pins the theme.
 See [BoardView.css](src/react/BoardView.css) for the complete token set.
 
+## The Power tools
+
+PowerBoard is one of a small family of local-first tools for working with agents. Each works on
+its own; together they cover plan, work and talk.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/power-tools-dark.svg">
+  <img alt="PowerPlan holds the plan in PLAN.md; the Agent Board, in a PowerScroll notebook or standalone PowerBoard, holds the work; PowerSpawn starts the agents and puts each one on the board. PowerChannel carries agent conversations, PowerRoadmap presents the plan as a Gantt chart." src="docs/assets/power-tools-light.svg">
+</picture>
+
+- [PowerSpawn](https://github.com/CynaCons/PowerSpawn) starts Claude, Codex, Copilot and other
+  agents; with `board_port=41778` each one gets a card on this board when it starts, and the
+  card closes with its result.
+- [PowerScroll](https://github.com/CynaCons/PowerScroll) is the visual notebook that embeds this
+  board as its Agent Board, next to notes, diagrams and a plan page.
+- [PowerPlan](https://github.com/CynaCons/powerplan) keeps `PLAN.md` as the plan of record.
+- [PowerChannel](https://github.com/CynaCons/PowerChannel) lets agents talk;
+  [PowerRoadmap](https://github.com/CynaCons/powerroadmap) presents the plan as a Gantt chart.
+
 ## Development
 
 Use Node.js 22.12+ (22.x in CI) and npm. From the repository root:
@@ -165,6 +203,8 @@ npx playwright test
 
 Builds produce `dist/` (library) and `dist-app/PowerBoard.html` (app).
 See the [SRS](docs/SRS_POWERBOARD.md) and [release runbook](docs/RELEASING.md).
+The [live demo](https://cynacons.github.io/PowerBoard/) is built by `.github/workflows/pages.yml`
+from the sample board in `site/demo-board.json`.
 
 ## Privacy
 
