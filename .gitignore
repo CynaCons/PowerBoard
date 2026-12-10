@@ -3,3 +3,4 @@ dist/
 dist-app/
 test-results/
 playwright-report/
+_site/

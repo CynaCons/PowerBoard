@@ -10,6 +10,26 @@
   --pb-line: #e2e6e4;
   --pb-accent: #2f6d4f;
   --pb-danger: #b3261e;
+  --pb-board-active: #eef2ef;
+  --pb-danger-soft: #f6e9e8;
+}
+
+/* Dark OS theme: the shell follows the board (BoardView.css dark tokens), so
+   the sidebar and top bar no longer stay white around a dark board. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --pb-surface: #1c2024;
+    --pb-canvas: #14171a;
+    --pb-ink: #e6e8ea;
+    --pb-muted: #9aa3ab;
+    --pb-line: #2c3237;
+    --pb-accent: #3d8562;
+    --pb-danger: #f2b8b5;
+    --pb-board-active: #23282d;
+    --pb-danger-soft: #3a2321;
+    --pb-on-danger: #3a0b08;
+  }
 }
 
 html,
@@ -95,7 +115,7 @@ body {
 }
 
 .pb-board--active {
-  background: #eef2ef;
+  background: var(--pb-board-active);
 }
 
 .pb-board__title {
@@ -150,7 +170,7 @@ body {
 
 .pb-board__delete:hover {
   color: var(--pb-danger);
-  background: #f6e9e8;
+  background: var(--pb-danger-soft);
 }
 
 .pb-board__confirm {
@@ -170,7 +190,7 @@ body {
 .pb-board__danger {
   border: 1px solid var(--pb-danger);
   background: var(--pb-danger);
-  color: #ffffff;
+  color: var(--pb-on-danger, #ffffff);
 }
 
 .pb-board__cancel {

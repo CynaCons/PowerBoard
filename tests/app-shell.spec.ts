@@ -169,4 +169,16 @@ test.describe('standalone PowerBoard app shell', () => {
     await expect(page.getByText('Older card', { exact: true })).toBeVisible();
     await expect(page.getByText('Second older card', { exact: true })).toBeVisible();
   });
+
+  test('REQ-PB-115 the shell follows a dark OS theme', async ({ browser }) => {
+    const page = await browser.newPage({ colorScheme: 'dark' });
+    await page.goto(appUrl);
+    const bg = (sel: string) => page.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor);
+    // Both the sidebar and the page behind the board are dark, like the board.
+    for (const sel of ['.pb-sidebar', 'body']) {
+      const [r, g, b] = (await bg(sel)).match(/\d+/g)!.map(Number);
+      expect(r + g + b, `${sel} should be dark`).toBeLessThan(150);
+    }
+    await page.close();
+  });
 });

@@ -20,23 +20,23 @@ the file and nothing to reconcile.
 
 ## Install
 
-Run the current public package without a global installation:
+Run the server from the latest GitHub release without installing anything (it is not on npm yet):
 
 ```bash
-npx -y powerboard-mcp
+npx -y https://github.com/CynaCons/PowerBoard/releases/latest/download/powerboard-mcp.tgz
 ```
 
 Then point your MCP client at it.
 
 **Claude Code** — add to `.mcp.json` in your project (or run
-`claude mcp add powerboard -- npx -y powerboard-mcp`):
+`claude mcp add powerboard -- npx -y https://github.com/CynaCons/PowerBoard/releases/latest/download/powerboard-mcp.tgz`):
 
 ```json
 {
   "mcpServers": {
     "powerboard": {
       "command": "npx",
-      "args": ["-y", "powerboard-mcp"]
+      "args": ["-y", "https://github.com/CynaCons/PowerBoard/releases/latest/download/powerboard-mcp.tgz"]
     }
   }
 }
@@ -47,7 +47,7 @@ Then point your MCP client at it.
 ```toml
 [mcp_servers.powerboard]
 command = "npx"
-args = ["-y", "powerboard-mcp"]
+args = ["-y", "https://github.com/CynaCons/PowerBoard/releases/latest/download/powerboard-mcp.tgz"]
 ```
 
 **Cursor** — `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
@@ -57,7 +57,7 @@ args = ["-y", "powerboard-mcp"]
   "mcpServers": {
     "powerboard": {
       "command": "npx",
-      "args": ["-y", "powerboard-mcp"]
+      "args": ["-y", "https://github.com/CynaCons/PowerBoard/releases/latest/download/powerboard-mcp.tgz"]
     }
   }
 }
