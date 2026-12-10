@@ -57,11 +57,12 @@
 <text x="776" y="238" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="400" fill="#14181A" text-anchor="start">Claude · Codex · Copilot</text>
 <text x="776" y="256" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="400" fill="#14181A" text-anchor="start">Gemini · Cursor · Grok</text>
 <text x="776" y="274" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="400" fill="#14181A" text-anchor="start">OpenCode · API models</text>
-<line x1="302" y1="206" x2="347" y2="206" stroke="#14181A" stroke-width="1.6"/>
-<path d="M347 206 L338.9 209.9 L338.9 202.1 z" fill="#14181A"/>
-<text x="325" y="196" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#14181A" text-anchor="middle"></text>
-<text x="325" y="196" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#14181A" text-anchor="middle">plan</text>
-<text x="325" y="226" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#14181A" text-anchor="middle">page</text>
+<line x1="302" y1="190" x2="347" y2="190" stroke="#14181A" stroke-width="1.6"/>
+<path d="M347 190 L338.9 193.9 L338.9 186.1 z" fill="#14181A"/>
+<text x="325" y="180" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#14181A" text-anchor="middle">kick off</text>
+<line x1="347" y1="236" x2="302" y2="236" stroke="#14181A" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M302 236 L310.1 232.1 L310.1 239.9 z" fill="#14181A"/>
+<text x="325" y="252" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#14181A" text-anchor="middle">ticks</text>
 <line x1="758" y1="200" x2="703" y2="200" stroke="#14181A" stroke-width="1.6"/>
 <path d="M703 200 L711.1 196.1 L711.1 203.9 z" fill="#14181A"/>
 <text x="730" y="190" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#14181A" text-anchor="middle">cards</text>

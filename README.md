@@ -180,7 +180,9 @@ its own; together they cover plan, work and talk.
   card closes with its result.
 - [PowerScroll](https://github.com/CynaCons/PowerScroll) is the visual notebook that embeds this
   board as its Agent Board, next to notes, diagrams and a plan page.
-- [PowerPlan](https://github.com/CynaCons/powerplan) keeps `PLAN.md` as the plan of record.
+- [PowerPlan](https://github.com/CynaCons/powerplan) keeps `PLAN.md` as the plan of record;
+  PowerSpawn's `kickoff_plan` turns an iteration's tasks into cards on this board, and
+  workers tick their tasks as they finish.
 - [PowerChannel](https://github.com/CynaCons/PowerChannel) lets agents talk;
   [PowerRoadmap](https://github.com/CynaCons/powerroadmap) presents the plan as a Gantt chart.
 
