@@ -1,8 +1,9 @@
 name: Pages
 
-# Publishes the live demo, PowerBoard.html with the sample "Pulse" board, to
-# https://cynacons.github.io/PowerBoard/ on every push to main that changes the
-# app or the sample, or by hand.
+# Publishes the landing page (site/index.html on the shared Power tools system in
+# site/family/) to https://cynacons.github.io/PowerBoard/ and the live demo,
+# PowerBoard.html with the sample "Pulse" board, at /app/, on every push to main
+# that changes the app, the site or the sample, or by hand.
 # One-time setup: Settings > Pages > Source: GitHub Actions.
 
 on:
@@ -34,9 +35,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:app
-      - name: Embed the sample board
+      - name: Landing page, and the live board at /app/ with the sample embedded
         run: |
-          node scripts/build-pages-demo.mjs dist-app/PowerBoard.html site/demo-board.json _site/index.html
+          mkdir -p _site/app
+          cp -r site/index.html site/family site/img _site/
+          node scripts/build-pages-demo.mjs dist-app/PowerBoard.html site/demo-board.json _site/app/index.html
           cp dist-app/PowerBoard.html _site/PowerBoard-empty.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

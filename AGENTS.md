@@ -68,7 +68,7 @@ Agents can't delete boards or save the file: saving is the person's Ctrl+S (or
 autosave). Archive a card with `card_archive` instead of deleting it.
 
 Full tool list and connection details: [mcp/README.md](mcp/README.md).
-Try it on the [live demo](https://cynacons.github.io/PowerBoard/).
+Try it on the [live demo](https://cynacons.github.io/PowerBoard/app/).
 
 ## Part 2: working on this repository
 

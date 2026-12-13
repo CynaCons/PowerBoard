@@ -2,7 +2,7 @@
 
 **A task board for people and AI agents, in one editable HTML file or your app.**
 
-[Live demo](https://cynacons.github.io/PowerBoard/) ·
+[Live demo](https://cynacons.github.io/PowerBoard/app/) ·
 [Download PowerBoard.html](https://github.com/CynaCons/PowerBoard/releases/latest/download/PowerBoard.html) ·
 [Agent setup](#let-agents-work-on-your-board) ·
 [Use the package](#use-the-package) ·
@@ -205,8 +205,9 @@ npx playwright test
 
 Builds produce `dist/` (library) and `dist-app/PowerBoard.html` (app).
 See the [SRS](docs/SRS_POWERBOARD.md) and [release runbook](docs/RELEASING.md).
-The [live demo](https://cynacons.github.io/PowerBoard/) is built by `.github/workflows/pages.yml`
-from the sample board in `site/demo-board.json`.
+The [live demo](https://cynacons.github.io/PowerBoard/app/) is built by `.github/workflows/pages.yml`
+from the sample board in `site/demo-board.json`; the landing page around it is
+`site/index.html` on the shared Power tools system in `site/family/`.
 
 ## Privacy
 
