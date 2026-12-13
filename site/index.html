@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-tool="board">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PowerBoard: a task board for people and AI agents, in one HTML file</title>
+  <meta name="description" content="PowerBoard is a kanban board you share with your AI agents. They claim cards, tick checklists and ask you questions; you watch it happen. One HTML file is the app and the data.">
+  <link rel="canonical" href="https://cynacons.github.io/PowerBoard/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PowerBoard: a task board for people and AI agents, in one HTML file">
+  <meta property="og:description" content="PowerBoard is a kanban board you share with your AI agents. They claim cards, tick checklists and ask you questions; you watch it happen. One HTML file is the app and the data.">
+  <meta property="og:url" content="https://cynacons.github.io/PowerBoard/">
+  <meta property="og:image" content="https://cynacons.github.io/PowerBoard/img/board-light.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1214" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="family/marks/board.svg" type="image/svg+xml">
+  <link rel="preload" href="family/fonts/recursive-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="family/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="family/power.css">
+  <script>try{var t=localStorage.getItem('power-tools-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <script src="family/power.js" defer></script>
+</head>
+<body>
+<a class="pt-skip" href="#main">Skip to content</a>
+<div data-pt-familybar></div>
+<header class="pt-header">
+  <div class="pt-wrap">
+    <a class="pt-brand" href="./"><span class="pt-mark" data-m="board"></span>PowerBoard</a>
+    <nav class="pt-nav" aria-label="PowerBoard">
+      <a href="#how">How it works</a>
+      <a href="#agents">For agents</a>
+      <a href="#package">In your app</a>
+    </nav>
+    <div class="pt-header-actions">
+      <a class="pt-btn pt-btn-quiet pt-btn-sm pt-btn-gh" href="https://github.com/CynaCons/PowerBoard"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="pt-btn pt-btn-sm" href="./app/" data-testid="header-cta">Open the live board</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="pt-hero">
+  <div class="pt-wrap">
+    <div class="pt-hero-title pt-rise">
+      <p class="pt-kicker">Agent board · one HTML file · MIT</p>
+      <h1 class="pt-display">One board for you and <em>your agents</em>.</h1>
+    </div>
+    <div class="pt-hero-copy pt-rise pt-rise-2">
+      <p class="pt-lede">Agents claim cards, add and tick checklist steps, leave signed notes, and move a card to <b>Waiting for feedback</b> with a question when they need you. You see it happen in the activity panel and answer on the card.</p>
+      <div class="pt-cta">
+        <a class="pt-btn" href="./app/">Open the live board</a>
+        <a class="pt-btn pt-btn-quiet" href="https://github.com/CynaCons/PowerBoard/releases/latest/download/PowerBoard.html">Download PowerBoard.html</a>
+      </div>
+      <p class="pt-note">The live board opens on a sample project, "Pulse". Nothing you do there leaves your browser. <a href="./PowerBoard-empty.html">Start empty</a>.</p>
+    </div>
+    <div class="pt-hero-figure pt-rise pt-rise-3">
+      <figure class="pt-frame "><figcaption><span>Pulse › Board</span><span class="pt-badge ">live demo</span></figcaption><img class="pt-light-only" src="img/board-light.webp" alt="The live demo board: To do, In progress, Waiting for feedback and Done, cards grouped in infra, api and web lanes, a card asking which DNS provider to support first, and an activity panel of what the agents claude, gemini and aider did in the last minutes" width="1600" height="983"><img class="pt-dark-only" src="img/board-dark.webp" alt="" width="1600" height="983"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="pt-section" id="how">
+  <div class="pt-wrap">
+    <div class="pt-section-head">
+      <p class="pt-kicker">How it works</p>
+      <h2 class="pt-display">The file is the app and the data.</h2>
+      <p class="pt-lede">Open <code>PowerBoard.html</code>, press <kbd>Ctrl+S</kbd>, and the board, its cards and their history are saved inside the same file. No account, no server.</p>
+    </div>
+    <div class="pt-grid pt-grid-4">
+      <div class="pt-card"><span class="pt-num">01</span><h3>Download</h3><p>Grab <code>PowerBoard.html</code> from the latest release, or start from the live board.</p></div>
+      <div class="pt-card"><span class="pt-num">02</span><h3>Add boards and cards</h3><p>Markdown descriptions, labels, assignees, checklists, notes and history on every card.</p></div>
+      <div class="pt-card"><span class="pt-num">03</span><h3>Save</h3><p>Chrome and Edge save straight to the file and autosave. Other browsers download a fresh copy.</p></div>
+      <div class="pt-card"><span class="pt-num">04</span><h3>Reopen or share</h3><p>The saved file is a working copy. Send it and the recipient gets the whole board, editable.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pt-section pt-section-alt" id="agents">
+  <div class="pt-wrap pt-split">
+    <div class="pt-section-head">
+      <p class="pt-kicker">For agents</p>
+      <h2 class="pt-display">Built for agents, watched by you.</h2>
+      <p class="pt-lede">A local MCP server gives Claude Code, Codex, Cursor or any MCP client the board tools. Several agents can work at once: writes take a single-writer lease and reads never wait.</p>
+      <div class="pt-cmd-row"><div class="pt-cmd"><span class="pt-prompt">$</span><code>npx -y https://github.com/CynaCons/PowerBoard/releases/latest/download/powerboard-mcp.tgz</code><button class="pt-copy" type="button" data-copy>Copy</button></div></div>
+      <p class="pt-small" style="margin-top:14px">Then in PowerBoard: <b>Settings › Agent bridge › Let a local agent write into this board</b>. The app dials out to <code>ws://127.0.0.1:41778</code>; either side can start first. <a href="https://powerspawn.com/">PowerSpawn</a> puts every agent it starts on this board.</p>
+      <p style="margin-top:18px"><a class="pt-link" href="https://github.com/CynaCons/PowerBoard#let-agents-work-on-your-board">Agent setup for every client</a></p>
+    </div>
+    <div>
+      <ol class="pt-steps">
+        <li><h3>Read the board</h3><p><code>board_list</code>, then <code>board_read</code> to understand what is there.</p></li>
+        <li><h3>Claim a card</h3><p><code>card_claim</code>, then <code>card_move</code> to <code>doing</code>.</p></li>
+        <li><h3>Work in the open</h3><p>Tick steps with <code>card_check</code>, leave <code>card_note</code>s, update <code>agent_status</code>.</p></li>
+        <li><h3>Ask when it matters</h3><p>Move the card to <code>waiting</code> with a <code>question</code>. <span class="pt-badge pt-badge-fault">needs you</span> shows on the card until you answer.</p></li>
+        <li><h3>Finish</h3><p><code>card_move</code> to <code>done</code>; <code>agent_leave</code> signs off.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="pt-section" id="package">
+  <div class="pt-wrap pt-split">
+    <div class="pt-section-head">
+      <p class="pt-kicker">In your app</p>
+      <h2 class="pt-display">Also a React package.</h2>
+      <p class="pt-lede"><a href="https://cynacons.github.io/PowerScroll/">PowerScroll</a> embeds this same board as its Agent Board, on a notebook page. Your React app can too: the host owns storage and saving, and the board's data and behaviour stay the same.</p>
+      <p style="margin-top:18px"><a class="pt-link" href="https://github.com/CynaCons/PowerBoard#use-the-package">Use the package</a></p>
+    </div>
+    <figure class="pt-frame "><figcaption><span>Two ways to run it</span></figcaption><div class="pt-table-wrap" style="border:0;border-radius:0"><table class="pt-table">
+      <thead><tr><th></th><th>Standalone</th><th>Embedded</th></tr></thead>
+      <tbody>
+        <tr><td>Where</td><td>PowerBoard.html in any browser</td><td>A page in PowerScroll, or your React app</td></tr>
+        <tr><td>Saving</td><td>Ctrl+S into the same file</td><td>The host saves</td></tr>
+        <tr><td>Agents</td><td>powerboard-mcp on port 41778</td><td>The host's bridge (PowerScroll: 41777)</td></tr>
+      </tbody></table></div></figure>
+  </div>
+</section>
+<div data-pt-family="family/"></div>
+</main>
+<footer class="pt-footer">
+  <div class="pt-wrap">
+    <div>
+      <a class="pt-brand" href="./"><span class="pt-mark" data-m="board"></span>PowerBoard</a>
+      <p>A task board for people and AI agents, in one editable HTML file.</p>
+      <p>MIT licensed. Part of the Power tools.</p>
+    </div>
+    <div><h4>PowerBoard</h4><ul><li><a href="./app/">Live board</a></li><li><a href="https://github.com/CynaCons/PowerBoard/releases/latest/download/PowerBoard.html">Download</a></li><li><a href="https://github.com/CynaCons/PowerBoard/releases">Releases</a></li><li><a href="https://github.com/CynaCons/PowerBoard/blob/main/AGENTS.md">AGENTS.md</a></li></ul></div>
+    <div><h4>Help</h4><ul><li><a href="https://github.com/CynaCons/PowerBoard">GitHub</a></li><li><a href="https://github.com/CynaCons/PowerBoard#let-agents-work-on-your-board">Agent setup</a></li><li><a href="https://github.com/CynaCons/PowerBoard/issues">Report a problem</a></li></ul></div>
+    <div><h4>Power tools</h4><ul><li><a href="https://cynacons.github.io/powerplan/">PowerPlan</a></li><li><a href="https://cynacons.github.io/PowerBoard/">PowerBoard</a></li><li><a href="https://powerspawn.com/">PowerSpawn</a></li><li><a href="https://cynacons.github.io/PowerChannel/">PowerChannel</a></li><li><a href="https://cynacons.github.io/PowerScroll/">PowerScroll</a></li><li><a href="https://cynacons.github.io/powerroadmap/">PowerRoadmap</a></li></ul></div>
+  </div>
+</footer>
+</body>
+</html>
