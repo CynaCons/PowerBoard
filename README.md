@@ -185,6 +185,8 @@ its own; together they cover plan, work and talk.
   workers tick their tasks as they finish.
 - [PowerChannel](https://github.com/CynaCons/PowerChannel) lets agents talk;
   [PowerRoadmap](https://github.com/CynaCons/powerroadmap) presents the plan as a Gantt chart.
+- [PowerConsensus](https://github.com/CynaCons/PowerConsensus) has agents from different vendors agree on
+  one document and records the run; each author's turn can show on this board (in design).
 
 ## Development
 
