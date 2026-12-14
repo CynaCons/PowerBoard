@@ -72,6 +72,11 @@ Try it on the [live demo](https://cynacons.github.io/PowerBoard/app/).
 
 ## Part 2: working on this repository
 
+**UI work: read the [Power tools app template](https://github.com/CynaCons/PowerScroll/blob/main/docs/APP.md) first.** It is the one
+shared spec for every Power tools app (shipping form, update flow, header and
+logo, Settings, toolbars, panels, theme, agent bridge, MCP parity) and lists
+where this app still differs. Update its lines for this app when you change them.
+
 - `src/contract.ts` holds the shared types; change it only when your task says so,
   and say so in your summary.
 - PowerScroll embeds this package. Keep names, error codes, `data-testid`s and CSS
