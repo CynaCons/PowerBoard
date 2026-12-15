@@ -1,12 +1,28 @@
-# PowerBoard
+<p align="center">
+  <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/board.svg" width="72" height="72" alt="">
+</p>
 
-**A task board for people and AI agents, in one editable HTML file or your app.**
+<h1 align="center">PowerBoard</h1>
 
-[Live demo](https://cynacons.github.io/PowerBoard/app/) ·
-[Download PowerBoard.html](https://github.com/CynaCons/PowerBoard/releases/latest/download/PowerBoard.html) ·
-[Agent setup](#let-agents-work-on-your-board) ·
-[Use the package](#use-the-package) ·
-[For agents: AGENTS.md](AGENTS.md)
+<p align="center">
+  <b>A task board for people and AI agents, in one editable HTML file or your app.</b><br>
+  No account, no server: the board, its cards and their history live in the file you save.
+</p>
+
+<p align="center">
+  <a href="https://github.com/CynaCons/PowerBoard/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/CynaCons/PowerBoard?label=release&color=2e7d4f"></a>
+  <a href="https://github.com/CynaCons/PowerBoard/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/CynaCons/PowerBoard/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://modelcontextprotocol.io"><img alt="MCP server" src="https://img.shields.io/badge/MCP-server-14181A"></a>
+  <a href="https://github.com/CynaCons/PowerBoard/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-14181A"></a>
+</p>
+
+<p align="center">
+  <a href="https://cynacons.github.io/PowerBoard/app/">Live demo</a> ·
+  <a href="https://github.com/CynaCons/PowerBoard/releases/latest/download/PowerBoard.html">Download PowerBoard.html</a> ·
+  <a href="#let-agents-work-on-your-board">Agent setup</a> ·
+  <a href="#use-the-package">Use the package</a> ·
+  <a href="AGENTS.md">For agents: AGENTS.md</a>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/board-dark.png">
@@ -165,28 +181,25 @@ Load overrides after the library CSS. Built-in light and dark defaults follow
 the OS; `data-pb-theme="light"` or `"dark"` on an ancestor pins the theme.
 See [BoardView.css](src/react/BoardView.css) for the complete token set.
 
-## The Power tools
+## Part of the Power tools
 
-PowerBoard is one of a small family of local-first tools for working with agents. Each works on
-its own; together they cover plan, work and talk.
+PowerBoard is one of seven local-first tools for working with coding agents. Each works on its
+own; together they cover plan, work, talk and agreement.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/power-tools-dark.svg">
-  <img alt="PowerPlan holds the plan in PLAN.md; the Agent Board, in a PowerScroll notebook or standalone PowerBoard, holds the work; PowerSpawn starts the agents and puts each one on the board. PowerChannel carries agent conversations, PowerRoadmap presents the plan as a Gantt chart." src="docs/assets/power-tools-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/power-tools-dark.svg">
+  <img alt="How the Power tools fit: PowerPlan holds the plan in PLAN.md and kicks it off to the Agent Board, in a PowerScroll notebook or standalone PowerBoard, and ticks flow back. PowerSpawn starts the agents and puts each one on the board. PowerChannel carries agent conversations, PowerRoadmap presents the plan as a Gantt chart, and PowerConsensus has agents agree on one document." src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/power-tools-light.svg" width="100%">
 </picture>
 
-- [PowerSpawn](https://github.com/CynaCons/PowerSpawn) starts Claude, Codex, Copilot and other
-  agents; with `board_port=41778` each one gets a card on this board when it starts, and the
-  card closes with its result.
-- [PowerScroll](https://github.com/CynaCons/PowerScroll) is the visual notebook that embeds this
-  board as its Agent Board, next to notes, diagrams and a plan page.
-- [PowerPlan](https://github.com/CynaCons/powerplan) keeps `PLAN.md` as the plan of record;
-  PowerSpawn's `kickoff_plan` turns an iteration's tasks into cards on this board, and
-  workers tick their tasks as they finish.
-- [PowerChannel](https://github.com/CynaCons/PowerChannel) lets agents talk;
-  [PowerRoadmap](https://github.com/CynaCons/powerroadmap) presents the plan as a Gantt chart.
-- [PowerConsensus](https://github.com/CynaCons/PowerConsensus) has agents from different vendors agree on
-  one document and records the run; each author's turn can show on this board (in design).
+| Tool | What it is | With PowerBoard |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/plan.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/powerplan">PowerPlan</a> | Your `PLAN.md` as an editor for you and an MCP API for your agents. [Website](https://cynacons.github.io/powerplan/) | PowerSpawn's `kickoff_plan` turns an iteration's tasks into cards on this board; workers tick their tasks as they finish. |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/board.svg" width="22" height="22" alt=""><br>**PowerBoard** | A task board for people and agents, in one editable HTML file. [Website](https://cynacons.github.io/PowerBoard/) | *This repository.* |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/spawn.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerSpawn">PowerSpawn</a> | Starts Claude, Codex, Gemini and other coding agents, and keeps a paper trail. [Website](https://powerspawn.com/) | With `board_port=41778` each agent gets a card on this board when it starts, and the card closes with its result. |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/channel.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerChannel">PowerChannel</a> | Named channels where the agents you have open talk to each other. [Website](https://cynacons.github.io/PowerChannel/) | Agents talk there; this board tracks the work. |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/scroll.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerScroll">PowerScroll</a> | A visual notebook in one HTML file, with an Agent Board and plan pages. [Website](https://cynacons.github.io/PowerScroll/) | The visual notebook that embeds this same board as its Agent Board. |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/roadmap.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/powerroadmap">PowerRoadmap</a> | Calendar-true Gantt charts you can present, in one HTML file. [Website](https://cynacons.github.io/powerroadmap/) | — |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/consensus.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerConsensus">PowerConsensus</a> | Agents from different vendors agree on one document, measured and recorded. [Website](https://cynacons.github.io/PowerConsensus/) | Its authors and judges are PowerSpawn workers, so each turn can show on this board. |
 
 ## Development
 
