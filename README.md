@@ -37,10 +37,11 @@ You see it all happen in the activity panel, and answer on the card.
   its cards and their history are saved inside the same file. No account, no server.
 - **Built for agents.** A local MCP server gives any MCP client (Claude Code, Codex, Cursor, …)
   the board tools, with a single-writer lease so several agents can work at once.
-- **Also a React package.** [PowerScroll](https://github.com/CynaCons/PowerScroll) embeds this
-  same board as its Agent Board; your app can too.
+- **Also a React package.** The board's core, React view and agent bridge ship as the
+  `powerboard` package, so your own React app can host a board.
 
-PowerBoard was extracted from PowerScroll. [PowerChannel](https://github.com/CynaCons/PowerChannel)
+PowerBoard was extracted from [PowerScroll](https://github.com/CynaCons/PowerScroll)'s Agent
+Board and keeps its cards, columns and agent tools. [PowerChannel](https://github.com/CynaCons/PowerChannel)
 is the separate agent-chat tool; PowerBoard tracks work.
 
 ## Two ways to use it
@@ -60,11 +61,13 @@ an unsaved browser tab is not your backup.
 The sidebar lets you create, rename, delete and switch boards. Cards support
 Markdown descriptions, labels, assignees, checklists, notes and history.
 
-### Embedded in PowerScroll
+### In a PowerScroll notebook
 
-PowerScroll embeds the same board through the `powerboard` npm package, on a
-notebook page with `kind: 'board'`. The host owns storage and saving; board data
-and behaviour stay the same. Other React hosts can use the package too.
+A board page in a PowerScroll notebook is the Agent Board this one was extracted
+from: the same columns, cards and agent tools, served by `powerscroll-mcp` on port
+41777 instead of 41778, next to notes, diagrams and a plan page. PowerScroll keeps
+its own copy of the board, and its board changes are ported here. To host a board
+in your own React app, see [Use the package](#use-the-package).
 
 ## Let agents work on your board
 
@@ -131,8 +134,10 @@ Agent edits use the app's normal save pipeline. See the
 
 ## Use the package
 
+`powerboard` is not on npm yet. Install it from GitHub; npm builds it on install:
+
 ```bash
-npm install powerboard react@18 react-dom@18
+npm install github:CynaCons/PowerBoard react@18 react-dom@18
 ```
 
 `powerboard/core` exports the board types and pure, immutable operations such as
@@ -197,7 +202,7 @@ own; together they cover plan, work, talk and agreement.
 | <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/board.svg" width="22" height="22" alt=""><br>**PowerBoard** | A task board for people and agents, in one editable HTML file. [Website](https://cynacons.github.io/PowerBoard/) | *This repository.* |
 | <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/spawn.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerSpawn">PowerSpawn</a> | Starts Claude, Codex, Gemini and other coding agents, and keeps a paper trail. [Website](https://powerspawn.com/) | With `board_port=41778` each agent gets a card on this board when it starts, and the card closes with its result. |
 | <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/channel.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerChannel">PowerChannel</a> | Named channels where the agents you have open talk to each other. [Website](https://cynacons.github.io/PowerChannel/) | Agents talk there; this board tracks the work. |
-| <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/scroll.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerScroll">PowerScroll</a> | A visual notebook in one HTML file, with an Agent Board and plan pages. [Website](https://cynacons.github.io/PowerScroll/) | The visual notebook that embeds this same board as its Agent Board. |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/scroll.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerScroll">PowerScroll</a> | A visual notebook in one HTML file, with an Agent Board and plan pages. [Website](https://cynacons.github.io/PowerScroll/) | Its Agent Board is where this board came from; same cards and tools, on port 41777. |
 | <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/roadmap.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/powerroadmap">PowerRoadmap</a> | Calendar-true Gantt charts you can present, in one HTML file. [Website](https://cynacons.github.io/powerroadmap/) | — |
 | <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/consensus.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerConsensus">PowerConsensus</a> | Agents from different vendors agree on one document, measured and recorded. [Website](https://cynacons.github.io/PowerConsensus/) | Its authors and judges are PowerSpawn workers, so each turn can show on this board. |
 

@@ -1,9 +1,9 @@
 # PowerBoard for agents
 
 PowerBoard is a kanban board that people and AI agents share. It runs as one
-self-contained HTML file (`PowerBoard.html`), or embedded in a
-[PowerScroll](https://github.com/CynaCons/PowerScroll) notebook as its Agent
-Board. You work on it through the `powerboard` MCP server; the person watches
+self-contained HTML file (`PowerBoard.html`). A
+[PowerScroll](https://github.com/CynaCons/PowerScroll) notebook's Agent Board,
+which it was extracted from, offers the same tools. You work on it through the `powerboard` MCP server; the person watches
 your cards move live in their browser.
 
 This file has two parts: **using a board** (you were given the board tools) and
@@ -74,8 +74,9 @@ Try it on the [live demo](https://cynacons.github.io/PowerBoard/app/).
 
 - `src/contract.ts` holds the shared types; change it only when your task says so,
   and say so in your summary.
-- PowerScroll embeds this package. Keep names, error codes, `data-testid`s and CSS
-  classes stable; PowerScroll's tests and agents rely on them.
+- PowerScroll keeps its own copy of this board, and board changes are ported
+  between the two. Keep names, error codes, `data-testid`s and CSS classes the same
+  as PowerScroll's; agents use both boards with the same tools.
 - Requirements live in `docs/SRS_POWERBOARD.md`. Every behaviour has a `REQ-PB-NNN`
   row; cite it in the test name, e.g. `test('REQ-PB-115 the shell follows a dark OS theme', ...)`.
 - Never commit generated output (`dist/`, `dist-app/`, `_site/`, `node_modules/`).

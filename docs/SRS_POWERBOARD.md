@@ -9,8 +9,9 @@
 PowerBoard is a lightweight task board for people and AI agents. It ships two ways:
 
 - **Standalone**: `PowerBoard.html` is one local-first file that holds the app and its boards.
-- **Embedded**: PowerScroll renders the same board on a notebook page with `kind: 'board'`,
-  through the `powerboard` npm package.
+- **As a package**: the `powerboard` package (core, React view, bridge, MCP tool helpers)
+  lets a React host render a board. PowerScroll's Agent Board, which this was extracted
+  from, still keeps its own copy; changes are ported between the two.
 
 The contract is pinned in `src/contract.ts`.
 
