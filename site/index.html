@@ -102,15 +102,15 @@
     <div class="pt-section-head">
       <p class="pt-kicker">In your app</p>
       <h2 class="pt-display">Also a React package.</h2>
-      <p class="pt-lede"><a href="https://cynacons.github.io/PowerScroll/">PowerScroll</a> embeds this same board as its Agent Board, on a notebook page. Your React app can too: the host owns storage and saving, and the board's data and behaviour stay the same.</p>
+      <p class="pt-lede">Put the board in your own React app: the host owns storage and saving, and the board's data and behaviour stay the same. Install it from GitHub (<code>npm install github:CynaCons/PowerBoard</code>); it is not on npm yet. <a href="https://cynacons.github.io/PowerScroll/">PowerScroll</a>'s Agent Board is where this board came from: it keeps its own copy, with the same cards and tools.</p>
       <p style="margin-top:18px"><a class="pt-link" href="https://github.com/CynaCons/PowerBoard#use-the-package">Use the package</a></p>
     </div>
     <figure class="pt-frame "><figcaption><span>Two ways to run it</span></figcaption><div class="pt-table-wrap" style="border:0;border-radius:0"><table class="pt-table">
-      <thead><tr><th></th><th>Standalone</th><th>Embedded</th></tr></thead>
+      <thead><tr><th></th><th>Standalone</th><th>In your app</th></tr></thead>
       <tbody>
-        <tr><td>Where</td><td>PowerBoard.html in any browser</td><td>A page in PowerScroll, or your React app</td></tr>
+        <tr><td>Where</td><td>PowerBoard.html in any browser</td><td>A component in your React app</td></tr>
         <tr><td>Saving</td><td>Ctrl+S into the same file</td><td>The host saves</td></tr>
-        <tr><td>Agents</td><td>powerboard-mcp on port 41778</td><td>The host's bridge (PowerScroll: 41777)</td></tr>
+        <tr><td>Agents</td><td>powerboard-mcp on port 41778</td><td>The host's own bridge, if it has one</td></tr>
       </tbody></table></div></figure>
   </div>
 </section>
