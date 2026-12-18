@@ -91,6 +91,7 @@ export const BOARD_ME_TOOLS = new Set([
   'card_checklist_set',
   'card_archive',
   'card_restore',
+  'card_batch',
   'agent_status',
   'agent_leave',
   'board_updates',
@@ -109,7 +110,7 @@ export const BOARD_READ_ONLY_TOOLS = new Set([
 ]);
 
 /**
- * The 17 board tools, in source order, exactly as powerscroll-mcp lists them.
+ * The 22 board tools, in source order, exactly as powerscroll-mcp lists them.
  * `me` is added to `required` below for the BOARD_ME_TOOLS entries.
  */
 export const BOARD_TOOLS = [
@@ -202,15 +203,23 @@ export const BOARD_TOOLS = [
     name: 'card_get',
     description:
       'Read one card in full, including notes, checklist and history events. ' +
-      '`card` accepts the id or the number (15 or "#15"). ' +
+      '`card` accepts the id or the number (15 or "#15"). To read several cards in one call, ' +
+      'pass `cards` (up to 50) instead: returns {cards, missing}, where missing lists the ' +
+      'references that matched no card. ' +
       BOARD_WORKFLOW,
     inputSchema: {
       type: 'object',
       properties: {
         boardId: { type: 'string' },
         card: { description: 'Card id, number, or "#15".' },
+        cards: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 50,
+          description: 'Several card ids or numbers, read in one call. Use instead of `card`.',
+        },
       },
-      required: ['boardId', 'card'],
+      required: ['boardId'],
       additionalProperties: false,
     },
   },
@@ -445,6 +454,44 @@ export const BOARD_TOOLS = [
     },
   },
   {
+    name: 'card_batch',
+    description:
+      'Run several card writes on one board in ONE call, all or nothing: one round trip and one ' +
+      'lease instead of one per write. `ops` is a list of up to 50 operations; each is the ' +
+      'arguments of a card tool plus `op`, the tool name with or without "card_" (create, update, ' +
+      'claim, release, move, note, check, checklist_add, checklist_update, checklist_remove, ' +
+      'checklist_move, checklist_set, archive, restore). boardId and me are given once for the ' +
+      'batch. Ops run in order; if one fails nothing is applied and the error names it ' +
+      '(ops[i]). Returns {applied, results: [{op, result}]}. Example: ops [{op:"claim",card:12}, ' +
+      '{op:"move",card:12,to:"doing"}, {op:"note",card:12,text:"Starting"}]. ' +
+      BOARD_WORKFLOW,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        boardId: { type: 'string' },
+        ops: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 50,
+          items: {
+            type: 'object',
+            properties: {
+              op: {
+                type: 'string',
+                description: 'Card tool to run, e.g. "move" or "card_move".',
+              },
+            },
+            required: ['op'],
+            additionalProperties: true,
+          },
+        },
+        me: ME_PROP,
+      },
+      required: ['boardId', 'ops'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'agent_status',
     description:
       'Set the one-line status shown in the board agents strip. Naming a card marks you active on it. ' +
@@ -516,7 +563,7 @@ for (const tool of BOARD_TOOLS) {
 }
 
 /**
- * The 17 board tool names, in the same order as BOARD_TOOLS. Servers use this to
+ * The 22 board tool names, in the same order as BOARD_TOOLS. Servers use this to
  * decide which calls to route to the app, and to advertise them consistently.
  */
 export const BOARD_TOOL_NAMES = BOARD_TOOLS.map((tool) => tool.name);

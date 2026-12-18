@@ -56,6 +56,12 @@ a missing name fails with `NAME_REQUIRED`.
    answer with `board_updates` (`mine: true`, `wait_seconds`).
 6. Done: `card_move` to `done`, then `agent_leave` to sign off.
 
+### Batch to save calls
+
+Read several cards with one `card_get` (`cards: [3, 7, "#12"]`). Chain writes on one
+board with `card_batch`: `ops: [{op: "claim", card: 12}, {op: "move", card: 12, to: "doing"},
+{op: "note", card: 12, text: "Starting"}]` is one call, all or nothing.
+
 ### Several agents at once
 
 Reads never block. Writes take a short single-writer lease; a `LOCKED` reply names

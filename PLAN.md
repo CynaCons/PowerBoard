@@ -55,6 +55,15 @@
 - [x] REQ-PB-143, T269, checks [agent: claude-opus-5-5]
 - [x] Release v0.5.0 (2026-12-18, PR #13) [agent: claude-opus-5-5]
 
+## v0.6 — Fewer round trips
+
+### v0.6.0 — Batch board reads and writes
+**Goal:** Owner request 2026-12-18: "evaluate all our Powertools and look for examples where we can batch operations in our bridges and MCPs. Like for power board or powerscroll boards get API." An agent that reads five cards or claims, moves and notes a card should not pay one MCP call, one bridge round trip and one lease per step.
+- [x] `card_get` takes `cards` (up to 50) and returns `{cards, missing}` (REQ-PB-150) [agent: claude-opus-5-5]
+- [x] `card_batch`: up to 50 card writes in one command, all or nothing (REQ-PB-151) [agent: claude-opus-5-5]
+- [x] Unit + MCP tests, docs [agent: claude-opus-5-5]
+- [ ] Release v0.6.0 [agent: claude-opus-5-5]
+
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
 - [ ] PowerScroll: merge C1-C3 branches (feat/powerboard-branding) once the PowerScroll session can pause; then pin powerboard to the v0.1.0 tag

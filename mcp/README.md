@@ -83,11 +83,12 @@ socket on their machine.
 | `board_list` | Boards in the file: id, title, section, counts per column. |
 | `board_create` | New board. Does **not** switch the owner's active board. |
 | `board_read` | Cards on a board (filter by `column` / `assignee`). Archived cards omitted unless `include_archived`. |
-| `card_create` / `card_get` / `card_update` | Create, read (id or `#15`) and edit a card. |
+| `card_create` / `card_get` / `card_update` | Create, read (id or `#15`; `cards: [..]` reads up to 50 in one call) and edit a card. |
 | `card_claim` / `card_release` | Assign the card to `me` / clear the assignee. |
 | `card_move` | Move to todo/doing/waiting/done. `question` is required for waiting. |
 | `card_note` / `card_check` / `card_checklist_add` | Signed notes and checklist ticks (`item` is id or 1-based index). |
 | `card_archive` / `card_restore` | Archive a card (hide it; stays in the file) / restore it to the end of its column. |
+| `card_batch` | Several card writes in one call, all or nothing: `ops: [{op: "claim", card: 12}, {op: "move", card: 12, to: "doing"}]`. |
 | `agent_status` | One-line status for the agents strip; naming a card marks you active on it. |
 | `agent_leave` | Sign off: drop this name from the board's active agents. |
 | `board_updates` | Events after `since` (omit for cursor only). `mine` + `wait_seconds` long-polls the owner's replies. |

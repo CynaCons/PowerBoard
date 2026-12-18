@@ -48,6 +48,8 @@ import type {
   BoardListResult,
   BoardReadResult,
   BoardUpdatesResult,
+  CardBatchResult,
+  CardGetManyResult,
   CardGetResult,
   CardListEntry,
   CheckItemEntry,
@@ -56,6 +58,27 @@ import type {
 
 const ACTOR_RE = /^[a-z0-9][a-z0-9._-]{0,39}$/;
 const COLUMNS = new Set<BoardColumnId>(BOARD_COLUMNS.map((column) => column.id));
+
+/** Most cards `card_get` reads, or ops `card_batch` runs, in one call. */
+const MAX_BATCH = 50;
+
+/** The card writes `card_batch` can run. */
+const BATCH_OPS = new Set<BoardCommandName>([
+  'card_create',
+  'card_update',
+  'card_claim',
+  'card_release',
+  'card_move',
+  'card_note',
+  'card_check',
+  'card_checklist_add',
+  'card_checklist_update',
+  'card_checklist_remove',
+  'card_checklist_move',
+  'card_checklist_set',
+  'card_archive',
+  'card_restore',
+]);
 
 /**
  * Where the commands report agent activity. The host passes its presence
@@ -418,11 +441,42 @@ export function createBoardCommands(
     return summariseCard(card);
   }
 
-  function cardGet(params: Record<string, unknown>): CardGetResult {
+  /**
+   * One card (`card`), or up to MAX_BATCH cards in one round trip (`cards`).
+   * A batch never fails on one bad reference: those come back in `missing`.
+   */
+  function cardGet(params: Record<string, unknown>): CardGetResult | CardGetManyResult {
     const boardId = requireString(params, 'boardId');
     const { board } = requireBoard(boardId);
-    const card = runBoardOp(() => resolveCardRef(board, requireCardRef(params)));
-    return { boardId, card: cardDetail(board, card) };
+    if (params.cards === undefined) {
+      const card = runBoardOp(() => resolveCardRef(board, requireCardRef(params)));
+      return { boardId, card: cardDetail(board, card) };
+    }
+    if (params.card !== undefined) {
+      throw new BridgeCommandError('INVALID', 'Pass "card" or "cards", not both');
+    }
+    const refs = params.cards;
+    if (!Array.isArray(refs) || refs.length === 0 || refs.length > MAX_BATCH) {
+      throw new BridgeCommandError(
+        'INVALID',
+        `"cards" must be an array of 1 to ${MAX_BATCH} card ids or numbers`,
+      );
+    }
+    const cards: BoardCardDetail[] = [];
+    const missing: Array<{ card: unknown; error: string }> = [];
+    const seen = new Set<string>();
+    for (const ref of refs) {
+      try {
+        const card = runBoardOp(() => resolveCardRef(board, requireCardRef({ card: ref })));
+        if (seen.has(card.id)) continue;
+        seen.add(card.id);
+        cards.push(cardDetail(board, card));
+      } catch (err) {
+        const code = err instanceof BridgeCommandError ? err.code : 'INTERNAL';
+        missing.push({ card: ref, error: `${code}: ${(err as Error).message}` });
+      }
+    }
+    return { boardId, cards, missing };
   }
 
   function cardUpdate(params: Record<string, unknown>): CardListEntry {
@@ -728,7 +782,56 @@ export function createBoardCommands(
     };
   }
 
-  return {
+  /**
+   * Runs several card writes on one board as one command: one round trip, one
+   * lease, all or nothing. Each op is a card tool's arguments plus `op` (the
+   * tool name, with or without "card_"); `boardId` and `me` come from the
+   * batch. If any op fails the board is put back as it was before the batch and
+   * the error names the op.
+   */
+  function cardBatch(params: Record<string, unknown>): CardBatchResult {
+    const actor = requireActor(params);
+    const boardId = requireString(params, 'boardId');
+    const ops = params.ops;
+    if (!Array.isArray(ops) || ops.length === 0 || ops.length > MAX_BATCH) {
+      throw new BridgeCommandError('INVALID', `"ops" must be an array of 1 to ${MAX_BATCH} operations`);
+    }
+    const plan = ops.map((raw, index) => {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        throw new BridgeCommandError('INVALID', `ops[${index}] must be an object`);
+      }
+      const { op, ...args } = raw as Record<string, unknown>;
+      const name = typeof op === 'string' ? (op.startsWith('card_') ? op : `card_${op}`) : '';
+      if (!BATCH_OPS.has(name as BoardCommandName)) {
+        throw new BridgeCommandError(
+          'INVALID',
+          `ops[${index}].op must be one of ${[...BATCH_OPS].map((n) => n.slice(5)).join(', ')}`,
+        );
+      }
+      if (args.boardId !== undefined && args.boardId !== boardId) {
+        throw new BridgeCommandError('INVALID', `ops[${index}] is on another board; a batch stays on one board`);
+      }
+      return { name: name as BoardCommandName, args: { ...args, boardId, actor, me: actor } };
+    });
+    const before = requireBoard(boardId).board;
+    const results: Array<{ op: string; result: unknown }> = [];
+    for (let index = 0; index < plan.length; index += 1) {
+      const { name, args } = plan[index];
+      try {
+        results.push({ op: name, result: commands[name](args) });
+      } catch (err) {
+        adapter.updateBoard(boardId, () => before);
+        const code = err instanceof BridgeCommandError ? err.code : 'INTERNAL';
+        throw new BridgeCommandError(
+          code,
+          `ops[${index}] (${name}) failed, nothing was applied: ${(err as Error).message}`,
+        );
+      }
+    }
+    return { boardId, applied: results.length, results };
+  }
+
+  const commands: Record<BoardCommandName, (params: Record<string, unknown>) => unknown> = {
     board_list: boardList,
     board_create: boardCreate,
     board_read: boardRead,
@@ -750,5 +853,7 @@ export function createBoardCommands(
     agent_status: agentStatus,
     agent_leave: agentLeave,
     board_updates: boardUpdates,
+    card_batch: cardBatch,
   };
+  return commands;
 }
