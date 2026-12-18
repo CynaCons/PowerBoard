@@ -28,7 +28,7 @@ export class BridgeCommandError extends Error {
   }
 }
 
-/** The 17 board commands, named after their MCP tools. */
+/** The 22 board commands, named after their MCP tools. */
 export type BoardCommandName =
   | 'board_list'
   | 'board_create'
@@ -50,7 +50,8 @@ export type BoardCommandName =
   | 'card_restore'
   | 'agent_status'
   | 'agent_leave'
-  | 'board_updates';
+  | 'board_updates'
+  | 'card_batch';
 
 // ── Board / card payloads ───────────────────────────────────
 
@@ -151,6 +152,20 @@ export interface BoardCardDetail {
 export interface CardGetResult {
   boardId: string;
   card: BoardCardDetail;
+}
+
+/** `card_get` with `cards`: the cards found, in the order asked, and the refs that were not. */
+export interface CardGetManyResult {
+  boardId: string;
+  cards: BoardCardDetail[];
+  missing: Array<{ card: unknown; error: string }>;
+}
+
+/** `card_batch`: every op ran; `results[i]` is what op i's own tool returns. */
+export interface CardBatchResult {
+  boardId: string;
+  applied: number;
+  results: Array<{ op: string; result: unknown }>;
 }
 
 export interface BoardEventEntry {

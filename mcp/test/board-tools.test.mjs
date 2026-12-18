@@ -26,6 +26,7 @@ const BOARD_TOOLS = [
   'card_checklist_add',
   'card_archive',
   'card_restore',
+  'card_batch',
   'agent_status',
   'agent_leave',
   'board_updates',
@@ -115,6 +116,37 @@ test('REQ-PB-131 invalid me is INVALID and never reaches the app', async () => {
     board.frames.some((item) => item.cmd === 'card_create'),
     false,
   );
+  board.close();
+});
+
+test('REQ-PB-151 card_batch reaches the app as ONE command carrying every op and the actor', async () => {
+  const board = connectApp(port);
+  await waitUntil(() => board.control.some((item) => item.type === 'agents'));
+  const before = board.frames.length;
+  const ops = [
+    { op: 'claim', card: 3 },
+    { op: 'move', card: 3, to: 'doing' },
+    { op: 'note', card: 3, text: 'Starting' },
+  ];
+  const result = await proc.call('card_batch', { boardId: 'board-1', ops });
+  assert.equal(result.isError, false, result.text);
+  const sent = board.frames.slice(before);
+  assert.equal(sent.length, 1, 'one round trip for the whole batch');
+  assert.equal(sent[0].cmd, 'card_batch');
+  assert.deepEqual(sent[0].params.ops, ops);
+  assert.equal(sent[0].params.actor, 'feature-1');
+  board.close();
+});
+
+test('REQ-PB-150 card_get with cards is one read command', async () => {
+  const board = connectApp(port);
+  await waitUntil(() => board.control.some((item) => item.type === 'agents'));
+  const before = board.frames.length;
+  const result = await proc.call('card_get', { boardId: 'board-1', cards: [1, 2, '#3'] });
+  assert.equal(result.isError, false, result.text);
+  const sent = board.frames.slice(before);
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0].params.cards, [1, 2, '#3']);
   board.close();
 });
 

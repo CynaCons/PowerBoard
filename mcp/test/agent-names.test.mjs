@@ -28,6 +28,7 @@ const BOARD_WRITE_TOOLS = [
   'card_checklist_set',
   'card_archive',
   'card_restore',
+  'card_batch',
   'agent_status',
   'agent_leave',
 ];
