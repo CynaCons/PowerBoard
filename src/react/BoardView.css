@@ -2085,9 +2085,10 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  flex: 1 1 236px;
-  max-width: 330px;
-  min-width: 176px;
+  /* Busy agents get the room (REQ-BOARD-084): past what fits, Shift + wheel scrolls sideways. */
+  flex: 1 1 300px;
+  max-width: 440px;
+  min-width: 256px;
   min-height: 248px;
   height: auto;
   padding: 0 0 16px;
@@ -2393,7 +2394,7 @@
 .agent-lanes--columns .agent-lane--inactive { background: var(--pb-lanes-bg); }
 
 @media (max-width: 760px) {
-  .agent-lanes--columns .agent-lane { flex-basis: 212px; }
+  .agent-lanes--columns .agent-lane { flex-basis: 232px; min-width: 212px; }
   .agent-lanes--columns .agent-lane--idle { flex-basis: 150px; }
   .agent-lanes--columns .agent-lane__tape { display: flex; }
   .agent-lanes__tally { display: none; }
@@ -2402,3 +2403,45 @@
 @media (prefers-reduced-motion: reduce) {
   .agent-lanes--columns .agent-lane__tape li { animation: none; }
 }
+
+/* More columns past the right edge (REQ-BOARD-084): the bar says so. */
+.agent-lanes__more { color: var(--pb-lanes-ink); }
+
+/* ── Idle agents shrink to a slim strip (REQ-BOARD-084); a click opens the lane, a click on its head folds it. ── */
+.agent-lanes--columns .agent-lane--slim {
+  flex: 0 0 48px;
+  min-width: 48px;
+  max-width: 48px;
+  min-height: 248px;
+  padding: 0;
+}
+
+.agent-lanes--columns .agent-lane--slim > :not(.agent-lane__strip) { display: none; }
+
+.agent-lanes--columns .agent-lane__strip {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 248px;
+  padding: 14px 0;
+  border: 0;
+  border-top: 3px solid var(--pb-lanes-rule);
+  background: transparent;
+  color: var(--pb-lanes-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.agent-lanes--columns .agent-lane__strip:hover { background: var(--pb-lanes-tint); color: var(--pb-lanes-ink); }
+.agent-lanes--columns .agent-lane__strip:focus-visible { outline: 2px solid var(--pb-lanes-ink); outline-offset: -2px; }
+.agent-lanes--columns .agent-lane__strip .agent-lane__avatar { grid-row: auto; flex: none; }
+.agent-lanes--columns .agent-lane__strip-name { writing-mode: vertical-rl; white-space: nowrap; }
+.agent-lanes--columns .agent-lane__head--fold { cursor: pointer; }
+.agent-lanes--columns .agent-lane__head--fold:hover .agent-lane__name { text-decoration: underline; text-underline-offset: 2px; }

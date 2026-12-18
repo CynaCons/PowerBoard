@@ -114,6 +114,16 @@ function statusLine(lane: AgentLane, now: number): string {
   return now - lane.lastAt <= 10 * 60_000 ? 'between cards' : `quiet ${laneDuration(now - lane.lastAt)}`;
 }
 
+/**
+ * An idle lane shrinks to a strip unless its agent finished something in the last ten minutes,
+ * so a lane that just finished keeps showing what it did (REQ-BOARD-084).
+ */
+function slimIdle(lane: AgentLane, now: number): boolean {
+  if (lane.status !== 'idle') return false;
+  const latest = lane.trail[0]?.at ?? 0;
+  return now - latest > 10 * 60_000;
+}
+
 /** REQ-BOARD-074: one lane per agent, the card it holds now on the right, finished cards to the left. As columns (REQ-BOARD-082) the card is on top with the agent's trail under it (REQ-BOARD-083). */
 export function AgentLanes({ lanes, inactive = [], windowPhrase = 'in the last 24 hours', emptyText, now, boardTitle, onOpenCard }: AgentLanesProps) {
   const [unfolded, setUnfolded] = useState(false);
@@ -121,7 +131,44 @@ export function AgentLanes({ lanes, inactive = [], windowPhrase = 'in the last 2
   const [orientation, setOrientation] = useState<Orientation>(readOrientation);
   const columns = orientation === 'columns';
   const ordered = bubble ? bubbleLanes(lanes) : lanes;
-  const box = useGlide(ordered.map((lane) => lane.name).join('|') + (unfolded ? '+' : ''), orientation);
+  // Idle columns shrink to a slim strip; a click opens one, a click on its head folds it again (REQ-BOARD-084).
+  const [openIdle, setOpenIdle] = useState<string[]>([]);
+  const toggleIdle = (name: string) => setOpenIdle((open) => (open.includes(name) ? open.filter((item) => item !== name) : [...open, name]));
+  const box = useGlide(ordered.map((lane) => lane.name).join('|') + (unfolded ? '+' : '') + openIdle.join(','), orientation);
+  // More columns past the right edge: say so in the bar, with the way to get there.
+  // The scroller exists only once there is a lane, so the listeners wait for one.
+  const hasLanes = lanes.length + inactive.length > 0;
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const scroller = box.current?.parentElement;
+    if (!scroller || !columns) {
+      setMore(false);
+      return;
+    }
+    const check = () => setMore(scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4);
+    check();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
+    observer?.observe(scroller);
+    if (box.current) observer?.observe(box.current);
+    scroller.addEventListener('scroll', check, { passive: true });
+    return () => {
+      observer?.disconnect();
+      scroller.removeEventListener('scroll', check);
+    };
+  }, [columns, box, hasLanes]);
+  // Shift + wheel scrolls the columns sideways, in every browser (REQ-BOARD-084).
+  useEffect(() => {
+    const scroller = box.current?.parentElement;
+    if (!scroller || !columns) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!event.shiftKey || event.deltaX !== 0 || event.deltaY === 0) return;
+      if (scroller.scrollWidth <= scroller.clientWidth) return;
+      event.preventDefault();
+      scroller.scrollLeft += event.deltaY;
+    };
+    scroller.addEventListener('wheel', onWheel, { passive: false });
+    return () => scroller.removeEventListener('wheel', onWheel);
+  }, [columns, box, hasLanes]);
   // Unfolded columns open past the right edge: bring them into view.
   useEffect(() => {
     const scroller = box.current?.parentElement;
@@ -139,7 +186,10 @@ export function AgentLanes({ lanes, inactive = [], windowPhrase = 'in the last 2
   return (
     <div className={`agent-lanes agent-lanes--${orientation}`} data-testid="agent-lanes" data-orientation={orientation}>
       <div className="agent-lanes__bar">
-        <span className="agent-lanes__tally">{lanes.length} {lanes.length === 1 ? 'agent' : 'agents'} at work</span>
+        <span className="agent-lanes__tally">
+          {lanes.length} {lanes.length === 1 ? 'agent' : 'agents'} at work
+          {more && <span className="agent-lanes__more" data-testid="agent-lanes-more"> · more to the right: Shift + scroll</span>}
+        </span>
         <span className="agent-lanes__orientation" role="radiogroup" aria-label="Lane layout">
           {(['columns', 'rows'] as const).map((choice) => (
             <button
@@ -174,7 +224,7 @@ export function AgentLanes({ lanes, inactive = [], windowPhrase = 'in the last 2
       </div>
       <div className="agent-lanes__scroll">
       <div ref={box} className="agent-lanes__track" role="list" aria-label="Agent lanes">
-      {ordered.map((lane) => <Lane key={lane.name} lane={lane} now={now} boardTitle={boardTitle} onOpenCard={onOpenCard} columns={columns} />)}
+      {ordered.map((lane) => <Lane key={lane.name} lane={lane} now={now} boardTitle={boardTitle} onOpenCard={onOpenCard} columns={columns} slim={columns && slimIdle(lane, now) && !openIdle.includes(lane.name)} onToggleIdle={columns && lane.status === 'idle' ? () => toggleIdle(lane.name) : undefined} />)}
       {!lanes.length && (
         <p className="agent-lanes__none" role="listitem">No agent has been active {windowPhrase}.</p>
       )}
@@ -204,7 +254,7 @@ export function AgentLanes({ lanes, inactive = [], windowPhrase = 'in the last 2
   );
 }
 
-function Lane({ lane, now, boardTitle, onOpenCard, columns, inactive }: { lane: AgentLane; now: number; boardTitle: string; onOpenCard: (card: BoardCard) => void; columns: boolean; inactive?: boolean }) {
+function Lane({ lane, now, boardTitle, onOpenCard, columns, inactive, slim, onToggleIdle }: { lane: AgentLane; now: number; boardTitle: string; onOpenCard: (card: BoardCard) => void; columns: boolean; inactive?: boolean; slim?: boolean; onToggleIdle?: () => void }) {
   const nowCard = <NowCard lane={lane} now={now} boardTitle={boardTitle} onOpenCard={onOpenCard} />;
   // The steps ticked on the card in hand since anything else got done: the trail's live end,
   // drawn joined to the Now card.
@@ -212,14 +262,31 @@ function Lane({ lane, now, boardTitle, onOpenCard, columns, inactive }: { lane: 
   const liveRun = lane.card ? (firstOther < 0 ? lane.trail.length : firstOther) : 0;
   return (
     <div
-      className={`agent-lane agent-lane--${lane.status}${inactive ? ' agent-lane--inactive' : ''}`}
+      className={`agent-lane agent-lane--${lane.status}${inactive ? ' agent-lane--inactive' : ''}${slim ? ' agent-lane--slim' : ''}`}
       role="listitem"
       data-testid={`agent-lane-${lane.name}`}
       data-lane-name={lane.name}
       data-status={lane.status}
       style={{ '--lane-color': lane.color } as CSSProperties}
     >
-      <div className="agent-lane__head">
+      {slim && (
+        <button
+          type="button"
+          className="agent-lane__strip"
+          data-testid={`agent-lane-open-${lane.name}`}
+          title={`${lane.name} · ${statusLine(lane, now)}. Click to open.`}
+          aria-label={`Open ${lane.name}'s lane, ${statusLine(lane, now)}`}
+          onClick={onToggleIdle}
+        >
+          <span className="agent-lane__avatar" aria-hidden="true">{displayName(lane.name).slice(0, 1).toUpperCase()}</span>
+          <span className="agent-lane__strip-name">{lane.name}</span>
+        </button>
+      )}
+      <div
+        className={`agent-lane__head${onToggleIdle && !slim ? ' agent-lane__head--fold' : ''}`}
+        title={onToggleIdle && !slim ? 'Click to fold this idle lane' : undefined}
+        onClick={onToggleIdle && !slim ? onToggleIdle : undefined}
+      >
         <span className="agent-lane__avatar" aria-hidden="true">{displayName(lane.name).slice(0, 1).toUpperCase()}</span>
         <span className="agent-lane__name">{lane.name}</span>
         <span className="agent-lane__status" data-testid={`agent-lane-status-${lane.name}`}>

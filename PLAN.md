@@ -68,6 +68,7 @@
 **Goal:** Port PowerScroll v0.103.0 (owner request 2026-12-18: "a trail (vertical one) showing the tasks or sub tasks completed by agents. At the top, always the freshest and current task").
 - [x] Columns trail: finished cards and ticked checklist items on one line under the Now card, newest first [agent: claude-opus-5-5]
 - [x] REQ-PB-144, T270, checks [agent: claude-opus-5-5]
+- [x] Idle lanes shrink to strips, busy columns 256–440 px, Shift + wheel scrolls sideways (REQ-PB-145, T271) [agent: claude-opus-5-5]
 - [ ] Release v0.7.0
 
 ## Future (Backlog)
