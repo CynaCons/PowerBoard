@@ -22,6 +22,9 @@ const file = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
 const safeJson = JSON.stringify(file, null, 2).replace(/</g, '\\u003c');
 const clock = `<script>(function () {
   if (document.currentScript) document.currentScript.remove();
+  // The demo opens in Lanes on a first visit: one column per agent with its
+  // trail. A view the visitor picked later is kept.
+  try { if (!localStorage.getItem('powerboard-board-view')) localStorage.setItem('powerboard-board-view', 'lanes'); } catch (e) { /* storage off */ }
   var tag = document.getElementById('powerboard-data');
   try {
     var f = JSON.parse(tag.textContent);

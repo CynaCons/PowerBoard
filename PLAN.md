@@ -71,6 +71,14 @@
 - [x] Idle lanes shrink to strips, busy columns 256–440 px, Shift + wheel scrolls sideways (REQ-PB-145, T271) [agent: claude-opus-5-5]
 - [x] Release v0.7.0 (2026-12-18, PR #17) [agent: claude-opus-5-5]
 
+### v0.7.1 — Lanes on a busy demo board
+**Goal:** Owner request 2026-12-18: "The new vertical plus agent trail is very very good. We should have this highlighted on a real complex example."
+- [x] Live demo board replaced by PowerScroll's busy Pulse board (nine agents, trails of ticked sub-tasks, one waiting on you, a strip, two inactive) [agent: claude-opus-5-5]
+- [x] The live demo opens in Lanes on a first visit, keeping a view the visitor chose [agent: claude-opus-5-5]
+- [x] Fix: an open idle lane was squeezed to about 110 px when columns overflowed; now 232 px (REQ-PB-145, T271) [agent: claude-opus-5-5]
+- [x] REQ-PB-146, src/core/demoBoard.test.ts [agent: claude-opus-5-5]
+- [ ] Release v0.7.1 [agent: claude-opus-5-5]
+
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
 - [ ] PowerScroll: merge C1-C3 branches (feat/powerboard-branding) once the PowerScroll session can pause; then pin powerboard to the v0.1.0 tag

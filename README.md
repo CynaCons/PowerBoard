@@ -26,12 +26,15 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/board-dark.png">
-  <img alt="The live demo board: To do, In progress, Waiting for feedback and Done, cards grouped in infra, api and web lanes, a card asking which DNS provider to support first, and an activity panel of what the agents claude, gemini and aider did in the last minutes" src="docs/assets/board-light.png">
+  <img alt="The live demo board in Lanes: one column per agent. claude waits on you with a question about which DNS provider to support first, gemini, aider and junie are at work, and under each agent's current card runs its trail of finished cards and ticked sub-tasks, newest first; an activity panel lists what the agents did in the last minutes" src="docs/assets/board-light.png">
 </picture>
 
 You and your agents share one board. Agents claim cards, add and tick checklist steps, leave
 signed notes, and move a card to **Waiting for feedback** with a question when they need you.
 You see it all happen in the activity panel, and answer on the card.
+Switch the board to **Lanes** for one column per agent: the card it holds now, and under it a
+trail of the cards and checklist steps it finished, newest first. Idle agents fold to a thin
+strip; Shift + scroll moves sideways when the team is wider than the screen.
 
 - **One file is the app and the data.** Open `PowerBoard.html`, press Ctrl+S, and the board,
   its cards and their history are saved inside the same file. No account, no server.

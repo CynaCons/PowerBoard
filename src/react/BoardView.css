@@ -2098,9 +2098,11 @@
 }
 
 /* An agent with nothing in hand takes less room and sits back on the ground colour. */
+/* An idle lane still open (just finished, or opened from its strip) keeps a readable trail:
+   narrower than a busy lane, never squeezed below it (REQ-PB-145). */
 .agent-lanes--columns .agent-lane--idle {
-  flex: 0 1 172px;
-  min-width: 112px;
+  flex: 0 0 232px;
+  min-width: 232px;
   background: var(--pb-lanes-bg);
 }
 
@@ -2395,7 +2397,7 @@
 
 @media (max-width: 760px) {
   .agent-lanes--columns .agent-lane { flex-basis: 232px; min-width: 212px; }
-  .agent-lanes--columns .agent-lane--idle { flex-basis: 150px; }
+  .agent-lanes--columns .agent-lane--idle { flex-basis: 200px; min-width: 200px; }
   .agent-lanes--columns .agent-lane__tape { display: flex; }
   .agent-lanes__tally { display: none; }
 }
