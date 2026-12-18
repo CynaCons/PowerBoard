@@ -62,7 +62,7 @@
 - [x] `card_get` takes `cards` (up to 50) and returns `{cards, missing}` (REQ-PB-150) [agent: claude-opus-5-5]
 - [x] `card_batch`: up to 50 card writes in one command, all or nothing (REQ-PB-151) [agent: claude-opus-5-5]
 - [x] Unit + MCP tests, docs [agent: claude-opus-5-5]
-- [ ] Release v0.6.0 [agent: claude-opus-5-5]
+- [x] Release v0.6.0 (2026-12-18, PR #15) [agent: claude-opus-5-5]
 
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
