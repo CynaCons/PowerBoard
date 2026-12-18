@@ -64,6 +64,13 @@
 - [x] Unit + MCP tests, docs [agent: claude-opus-5-5]
 - [x] Release v0.6.0 (2026-12-18, PR #15) [agent: claude-opus-5-5]
 
+### v0.7.0 — Each agent's trail
+**Goal:** Port PowerScroll v0.103.0 (owner request 2026-12-18: "a trail (vertical one) showing the tasks or sub tasks completed by agents. At the top, always the freshest and current task").
+- [x] Columns trail: finished cards and ticked checklist items on one line under the Now card, newest first [agent: claude-opus-5-5]
+- [x] REQ-PB-144, T270, checks [agent: claude-opus-5-5]
+- [x] Idle lanes shrink to strips, busy columns 256–440 px, Shift + wheel scrolls sideways (REQ-PB-145, T271) [agent: claude-opus-5-5]
+- [ ] Release v0.7.0
+
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
 - [ ] PowerScroll: merge C1-C3 branches (feat/powerboard-branding) once the PowerScroll session can pause; then pin powerboard to the v0.1.0 tag

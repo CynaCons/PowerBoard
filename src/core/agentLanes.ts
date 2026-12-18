@@ -18,12 +18,23 @@ export const LANE_PALETTE = ['#2563eb', '#7c3aed', '#0f766e', '#a21caf', '#0e749
 /** How many finished cards a lane keeps on its tape. */
 export const LANE_TAPE_MAX = 12;
 
+/** How many entries a lane keeps on its trail (finished cards and ticked items together). */
+export const LANE_TRAIL_MAX = 30;
+
 export type LaneStatus = 'needs' | 'working' | 'quiet' | 'idle';
 
 export interface LaneFinished {
   card: BoardCard;
   at: number;
 }
+
+/**
+ * One thing the agent got done (REQ-BOARD-083): a card it finished, or a checklist item it
+ * ticked (a step). `card` is the card the entry belongs to.
+ */
+export type LaneTrailEntry =
+  | { kind: 'card'; card: BoardCard; at: number }
+  | { kind: 'step'; card: BoardCard; text: string; at: number };
 
 export interface AgentLane {
   name: string;
@@ -41,6 +52,8 @@ export interface AgentLane {
   lastAt: number;
   /** Finished cards, newest first. */
   finished: LaneFinished[];
+  /** Finished cards and ticked checklist items together, newest first (REQ-BOARD-083). */
+  trail: LaneTrailEntry[];
 }
 
 export interface LaneAgentInfo {
@@ -113,7 +126,28 @@ export function agentLanes(input: LanesInput): AgentLane[] {
       .sort((a, b) => b.at - a.at)
       .slice(0, LANE_TAPE_MAX);
 
-    const base = { name, color: LANE_PALETTE[index % LANE_PALETTE.length], lastAt, finished };
+    // Steps: the items this agent ticked that are still ticked. The log does not say whether a
+    // 'checked' event ticked or unticked, so the card's checklist decides; the latest event
+    // for an item gives its time.
+    const stepAt = new Map<string, { card: BoardCard; text: string; at: number; seq: number }>();
+    for (const event of mine) {
+      if (event.type !== 'checked' || !event.cardId || !event.text) continue;
+      const on = byId.get(event.cardId);
+      if (!on || on.archivedAt || !on.checklist.some((entry) => entry.done && entry.text === event.text)) continue;
+      const key = `${on.id}\n${event.text}`;
+      const known = stepAt.get(key);
+      if (!known || event.seq > known.seq) stepAt.set(key, { card: on, text: event.text, at: event.at, seq: event.seq });
+    }
+    const steps = [...stepAt.values()]
+      .sort((a, b) => b.at - a.at || b.seq - a.seq)
+      .map(({ card: on, text, at }): LaneTrailEntry => ({ kind: 'step', card: on, text, at }));
+    const trail = [...finished.map((entry): LaneTrailEntry => ({ kind: 'card', ...entry })), ...steps]
+      // Newest first; at the same instant the card stands over its last steps. The sort is
+      // stable, so steps ticked in the same instant keep their order, last tick first.
+      .sort((a, b) => b.at - a.at || Number(b.kind === 'card') - Number(a.kind === 'card'))
+      .slice(0, LANE_TRAIL_MAX);
+
+    const base = { name, color: LANE_PALETTE[index % LANE_PALETTE.length], lastAt, finished, trail };
     if (!card) return { ...base, status: 'idle' as const, since: lastAt };
 
     const held = card;
@@ -149,7 +183,7 @@ export interface LaneScope {
   connected: string[];
   /** Needs me: only lanes whose card waits on the owner. */
   needsMe?: boolean;
-  /** Recent filter on: finished cards older than `activeSince` leave the tape. */
+  /** Recent filter on: finished cards and steps older than `activeSince` leave the tape and the trail. */
   recentOn?: boolean;
   /** Label filter on: lanes with nothing left to show drop out. */
   labelsOn?: boolean;
@@ -169,11 +203,15 @@ export interface ScopedLanes {
 export function scopeLanes(lanes: AgentLane[], scope: LaneScope): ScopedLanes {
   const { activeSince, connected, needsMe, recentOn, labelsOn } = scope;
   const trimmed = lanes.map((lane) => (recentOn
-    ? { ...lane, finished: lane.finished.filter((entry) => entry.at >= activeSince) }
+    ? {
+      ...lane,
+      finished: lane.finished.filter((entry) => entry.at >= activeSince),
+      trail: lane.trail.filter((entry) => entry.at >= activeSince),
+    }
     : lane));
   const relevant = trimmed.filter((lane) => {
     if (needsMe) return lane.status === 'needs';
-    if (labelsOn) return Boolean(lane.card || lane.finished.length);
+    if (labelsOn) return Boolean(lane.card || lane.finished.length || lane.trail.length);
     return true;
   });
   if (needsMe) return { shown: relevant, inactive: [] };
