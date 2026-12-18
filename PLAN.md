@@ -53,7 +53,7 @@
 - [x] Cards | Lanes switch; Lanes shows one column per agent (Columns | Rows), inactive agents fold, Needs me applies, Active lanes first [agent: claude-opus-5-5]
 - [x] Lane colours as --pb-lanes-* tokens with light and dark values (REQ-PB-105) [agent: claude-opus-5-5]
 - [x] REQ-PB-143, T269, checks [agent: claude-opus-5-5]
-- [ ] Release v0.5.0
+- [x] Release v0.5.0 (2026-12-18, PR #13) [agent: claude-opus-5-5]
 
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
