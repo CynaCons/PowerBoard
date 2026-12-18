@@ -43,6 +43,11 @@ test('idle agents are strips that open and fold; busy columns are wide; Shift + 
   await page.getByTestId('agent-lane-open-planner').click();
   await expect(planner).not.toHaveClass(/agent-lane--slim/);
   await expect(page.getByTestId('agent-lane-now-planner')).toBeVisible();
+  // An open idle lane is narrower than a busy one but keeps a readable width, even when
+  // the columns overflow (it used to be squeezed to about 110 px).
+  const open = (await planner.boundingBox())!.width;
+  expect(open).toBeGreaterThanOrEqual(230);
+  expect(open).toBeLessThan((await page.getByTestId('agent-lane-agent-a').boundingBox())!.width);
   await planner.locator('.agent-lane__head').click();
   await expect(planner).toHaveClass(/agent-lane--slim/);
 });
