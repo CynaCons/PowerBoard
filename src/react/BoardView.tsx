@@ -24,6 +24,8 @@ import { CardOverlay } from './CardOverlay';
 import { QuestionPrompt } from './QuestionPrompt';
 import { boardLanes, inLane, relabel } from './lanes';
 import { defaultRenderMarkdown } from './markdown';
+import { AgentLanes } from './AgentLanes';
+import { agentLanes, scopeLanes } from '../core/agentLanes';
 import './BoardView.css';
 
 interface DragState {
@@ -55,6 +57,28 @@ function cardsIn(cards: BoardCard[], column: BoardColumnId): BoardCard[] {
     .sort((left, right) => left.order - right.order);
 }
 
+/** Agents quiet for longer than this fold away in Lanes (REQ-PB-143, PowerScroll REQ-BOARD-075). */
+const LANES_ACTIVE_MS = 24 * 60 * 60_000;
+const VIEW_KEY = 'powerboard-board-view';
+type BoardViewMode = 'cards' | 'lanes';
+
+// A device preference, so it lives in localStorage and not in the file.
+function readViewMode(): BoardViewMode {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'lanes' ? 'lanes' : 'cards';
+  } catch {
+    return 'cards';
+  }
+}
+
+function writeViewMode(mode: BoardViewMode) {
+  try {
+    localStorage.setItem(VIEW_KEY, mode);
+  } catch {
+    // not kept
+  }
+}
+
 export function BoardView(props: BoardViewProps) {
   const { board, boardId, title } = props;
   const collapsedKey = props.activityCollapsedKey ?? 'powerboard-activity-collapsed';
@@ -65,6 +89,7 @@ export function BoardView(props: BoardViewProps) {
   const left = useAgentPresenceStore((state) => state.left);
   const now = useAgentPresenceStore((state) => state.now);
   const [needsMe, setNeedsMe] = useState(false);
+  const [viewMode, setViewMode] = useState<BoardViewMode>(readViewMode);
   const [spotlight, setSpotlight] = useState<string | null>(null);
   const [activityCollapsed, setActivityCollapsed] = useState(() => readActivityCollapsed(collapsedKey));
   const [showArchived, setShowArchived] = useState(false);
@@ -149,6 +174,13 @@ export function BoardView(props: BoardViewProps) {
     left,
   );
   const chipNames = chips.map((chip) => chip.name).join(',');
+  const connectedNames = connected.map((agent) => agent.label).filter((name) => name !== OWNER_ACTOR && !left[name]);
+  const agentLaneScope = viewMode === 'lanes'
+    ? scopeLanes(
+      agentLanes({ cards: board.cards, events: board.events, actors, connected: connectedNames, left, now, agentsGone }),
+      { activeSince: now - LANES_ACTIVE_MS, connected: connectedNames, needsMe },
+    )
+    : null;
 
   useEffect(() => {
     if (spotlight && !(chipNames ? chipNames.split(',') : []).includes(spotlight)) {
@@ -386,6 +418,23 @@ export function BoardView(props: BoardViewProps) {
           <p>Board · {live.length} cards</p>
         </div>
         <div className="board-view__controls">
+          <div className="board-view-switch" role="group" aria-label="Board view" data-testid="board-view-switch">
+            {(['cards', 'lanes'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className={viewMode === mode ? 'board-view-switch__option board-view-switch__option--active' : 'board-view-switch__option'}
+                data-testid={`board-view-${mode}`}
+                aria-pressed={viewMode === mode}
+                onClick={() => {
+                  setViewMode(mode);
+                  writeViewMode(mode);
+                }}
+              >
+                {mode === 'cards' ? 'Cards' : 'Lanes'}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             className={!needsMe ? 'board-filter board-filter--active' : 'board-filter'}
@@ -466,6 +515,16 @@ export function BoardView(props: BoardViewProps) {
           activityCollapsed ? ' board-view__content--activity-collapsed' : ''
         }`}
       >
+        {viewMode === 'lanes' ? (
+          <AgentLanes
+            lanes={agentLaneScope?.shown ?? []}
+            inactive={agentLaneScope?.inactive ?? []}
+            emptyText={needsMe ? 'No agent is waiting on you.' : undefined}
+            now={now}
+            boardTitle={title}
+            onOpenCard={(card) => setOpened(card)}
+          />
+        ) : (
         <div
           className="board-view__columns"
           style={{ gridTemplateRows: `auto repeat(${lanes.length}, ${hasLabels ? 'auto auto' : 'auto'}) 1fr` }}
@@ -542,6 +601,7 @@ export function BoardView(props: BoardViewProps) {
             </div>
           ))}
         </div>
+        )}
         <ActivityPanel
           board={board}
           collapsed={activityCollapsed}

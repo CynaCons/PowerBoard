@@ -70,3 +70,9 @@ export function collapseEditRuns(events: BoardEvent[]): BoardEvent[] {
     );
   });
 }
+
+/** True when the system asks for less motion; board animations are skipped then. */
+export function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined'
+    && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
