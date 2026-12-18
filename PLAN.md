@@ -46,6 +46,15 @@
 - [x] `card_create` assigns the creating agent outside todo; `assignee` argument overrides [agent: claude]
 - [x] REQ-PB-142, unit checks, release v0.4.0 [agent: claude]
 
+## v0.5 — See each agent at work
+
+### v0.5.0 — Agent lanes, standing up
+**Goal:** Owner request 2026-12-17: "Can we try having lanes which are vertical instead on PowerScroll agent board and in PowerBoard? Will be more readable." Port PowerScroll's Lanes view (v0.99.0–v0.99.2) with its new Columns layout (PowerScroll v0.101.0, designed by Fable 5.2).
+- [x] Cards | Lanes switch; Lanes shows one column per agent (Columns | Rows), inactive agents fold, Needs me applies, Active lanes first [agent: claude-opus-5-5]
+- [x] Lane colours as --pb-lanes-* tokens with light and dark values (REQ-PB-105) [agent: claude-opus-5-5]
+- [x] REQ-PB-143, T269, checks [agent: claude-opus-5-5]
+- [ ] Release v0.5.0
+
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
 - [ ] PowerScroll: merge C1-C3 branches (feat/powerboard-branding) once the PowerScroll session can pause; then pin powerboard to the v0.1.0 tag
