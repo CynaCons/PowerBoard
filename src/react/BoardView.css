@@ -2192,17 +2192,43 @@
 .agent-lanes--columns .agent-lane__now--idle { padding: 12px; }
 .agent-lanes--columns .agent-lane__now--idle span { white-space: normal; }
 
+/* ── The trail (REQ-BOARD-083): what the agent got done, newest first, hung on one line that
+   starts at the Now card. Finished cards are the strong nodes, ticked items the small ones. ── */
+.agent-lanes--columns .agent-lane {
+  --lane-ground: var(--pb-lanes-paper);
+  --trail-x: 21px;
+  --trail-line: var(--pb-lanes-rule);
+  --trail-live: color-mix(in srgb, var(--lane-color) 62%, var(--lane-ground));
+}
+
+.agent-lanes--columns .agent-lane--idle,
+.agent-lanes--columns .agent-lane--inactive { --lane-ground: var(--pb-lanes-bg); }
+
 .agent-lanes--columns .agent-lane__done {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: 16px 14px 4px;
+  margin: 0;
+  padding: 15px 14px 5px 38px;
   font: 9.5px ui-monospace, 'Cascadia Mono', Consolas, monospace;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--pb-lanes-faint);
 }
 
+/* The line leaves the Now card here and runs on through every entry. */
+.agent-lanes--columns .agent-lane__done::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--trail-x) - 1px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--trail-line);
+}
+
+.agent-lanes--columns .agent-lane__done--live::before { background: var(--trail-live); }
 .agent-lanes--columns .agent-lane__done::after { content: ''; flex: 1; height: 1px; background: var(--pb-lanes-rule); order: 1; }
 .agent-lanes--columns .agent-lane__done span + span { order: 2; }
 
@@ -2210,38 +2236,110 @@
   flex-direction: column;
   gap: 0;
   overflow: visible;
-  padding: 0 6px;
+  padding: 0;
   background: none;
   mask-image: none;
 }
 
-.agent-lanes--columns .agent-lane__tape li {
+.agent-lanes--columns .agent-lane__entry {
+  --node-y: 14px;
+  position: relative;
   display: flex;
   flex-direction: column;
   animation-name: agent-lane-row-in;
 }
 
+.agent-lanes--columns .agent-lane__entry--step { --node-y: 12px; }
+
+/* Each entry draws its own stretch of the line: down to its node, then on to the next entry. */
+.agent-lanes--columns .agent-lane__entry::before,
+.agent-lanes--columns .agent-lane__entry::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--trail-x) - 1px);
+  width: 2px;
+  background: var(--trail-line);
+  pointer-events: none;
+}
+
+.agent-lanes--columns .agent-lane__entry::before { top: 0; height: var(--node-y); }
+.agent-lanes--columns .agent-lane__entry::after { top: var(--node-y); bottom: 0; }
+.agent-lanes--columns .agent-lane__entry:last-child::after { display: none; }
+.agent-lanes--columns .agent-lane__entry--live::before,
+.agent-lanes--columns .agent-lane__entry--live-next::after { background: var(--trail-live); }
+
 @keyframes agent-lane-row-in {
   from { transform: translateY(-10px); opacity: 0; }
 }
 
-.agent-lanes--columns .agent-lane__chip {
-  flex: 1;
+.agent-lanes--columns .agent-lane__chip,
+.agent-lanes--columns .agent-lane__step {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 7px;
+  align-items: start;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   max-width: none;
   height: auto;
-  align-items: baseline;
-  gap: 7px;
-  padding: 5px 8px 1px;
-  border-radius: 5px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
   background: none;
-  font-size: 12px;
+  color: var(--pb-lanes-ink);
+  font: inherit;
   line-height: 1.35;
   text-align: left;
+  cursor: pointer;
 }
 
-.agent-lanes--columns .agent-lane__chip:hover { box-shadow: none; background: var(--pb-lanes-tint); }
-.agent-lanes--columns .agent-lane--idle .agent-lane__chip:hover { background: var(--pb-lanes-paper); }
+.agent-lanes--columns .agent-lane__chip { padding: 6px 12px 1px 10px; font-size: 12px; font-weight: 550; }
+.agent-lanes--columns .agent-lane__step { padding: 4px 12px 5px 10px; font-size: 11.5px; color: var(--pb-lanes-muted); }
+
+.agent-lanes--columns .agent-lane__chip:hover,
+.agent-lanes--columns .agent-lane__step:hover { box-shadow: none; background: none; }
+.agent-lanes--columns .agent-lane__chip:hover .agent-lane__chip-title,
+.agent-lanes--columns .agent-lane__step:hover .agent-lane__step-text { text-decoration: underline; text-decoration-color: var(--pb-lanes-rule); text-underline-offset: 2px; }
+.agent-lanes--columns .agent-lane__step:focus-visible { outline: 2px solid var(--pb-lanes-ink); outline-offset: -2px; }
+.agent-lanes--columns .agent-lane__chip:focus-visible { outline-offset: -2px; }
+
+/* A finished card: a full node in the lane's colour. Age fades it into the ground, and the
+   node stays opaque so the line never shows through it. */
+.agent-lanes--columns .agent-lane__check {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--lane-color) calc(var(--age, 1) * 100%), var(--lane-ground));
+  box-shadow: 0 0 0 2px var(--lane-ground);
+  color: var(--pb-lanes-avatar-text);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* A ticked item: a small ring on the same line. */
+.agent-lanes--columns .agent-lane__dot {
+  justify-self: center;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin-top: 4px;
+  border: 2px solid color-mix(in srgb, var(--lane-color) calc(var(--age, 1) * 100%), var(--lane-ground));
+  border-radius: 50%;
+  background: var(--lane-ground);
+  box-shadow: 0 0 0 2px var(--lane-ground);
+}
+
+.agent-lanes--columns .agent-lane__chip-title,
+.agent-lanes--columns .agent-lane__step-text,
+.agent-lanes--columns .agent-lane__step-ref,
+.agent-lanes--columns .agent-lane__ago { opacity: var(--age, 1); }
 
 .agent-lanes--columns .agent-lane__chip-title {
   white-space: normal;
@@ -2251,9 +2349,25 @@
   overflow-wrap: anywhere;
 }
 
+.agent-lanes--columns .agent-lane__step-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+
+.agent-lanes--columns .agent-lane__step-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.agent-lanes--columns .agent-lane__step-ref {
+  font: 9.5px ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: var(--pb-lanes-faint);
+  white-space: nowrap;
+}
+
 .agent-lanes--columns .agent-lane__ago {
   position: static;
-  padding: 0 8px 5px 28px;
+  padding: 0 12px 6px 39px;
 }
 
 /* The inactive fold closes the board as a slim rail; its columns open after it. */

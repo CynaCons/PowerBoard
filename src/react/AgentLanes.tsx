@@ -114,7 +114,7 @@ function statusLine(lane: AgentLane, now: number): string {
   return now - lane.lastAt <= 10 * 60_000 ? 'between cards' : `quiet ${laneDuration(now - lane.lastAt)}`;
 }
 
-/** REQ-BOARD-074: one lane per agent, the card it holds now on the right, finished cards to the left. */
+/** REQ-BOARD-074: one lane per agent, the card it holds now on the right, finished cards to the left. As columns (REQ-BOARD-082) the card is on top with the agent's trail under it (REQ-BOARD-083). */
 export function AgentLanes({ lanes, inactive = [], windowPhrase = 'in the last 24 hours', emptyText, now, boardTitle, onOpenCard }: AgentLanesProps) {
   const [unfolded, setUnfolded] = useState(false);
   const [bubble, setBubble] = useState(readBubble);
@@ -206,6 +206,10 @@ export function AgentLanes({ lanes, inactive = [], windowPhrase = 'in the last 2
 
 function Lane({ lane, now, boardTitle, onOpenCard, columns, inactive }: { lane: AgentLane; now: number; boardTitle: string; onOpenCard: (card: BoardCard) => void; columns: boolean; inactive?: boolean }) {
   const nowCard = <NowCard lane={lane} now={now} boardTitle={boardTitle} onOpenCard={onOpenCard} />;
+  // The steps ticked on the card in hand since anything else got done: the trail's live end,
+  // drawn joined to the Now card.
+  const firstOther = lane.trail.findIndex((entry) => entry.kind !== 'step' || entry.card.id !== lane.card?.id);
+  const liveRun = lane.card ? (firstOther < 0 ? lane.trail.length : firstOther) : 0;
   return (
     <div
       className={`agent-lane agent-lane--${lane.status}${inactive ? ' agent-lane--inactive' : ''}`}
@@ -224,26 +228,64 @@ function Lane({ lane, now, boardTitle, onOpenCard, columns, inactive }: { lane: 
         </span>
       </div>
 
-      {/* Columns read top down: what the agent holds now, then what it finished, newest first. */}
+      {/* Columns read top down: what the agent holds now, then its trail, newest first (REQ-BOARD-083). */}
       {columns && nowCard}
-      {columns && lane.finished.length > 0 && (
-        <div className="agent-lane__done" aria-hidden="true">
-          <span>Finished</span>
-          <span>{lane.finished.length}</span>
+      {columns && lane.trail.length > 0 && (
+        <div className={`agent-lane__done${liveRun > 0 ? ' agent-lane__done--live' : ''}`} aria-hidden="true">
+          <span>Trail</span>
+          <span>{lane.trail.length}</span>
         </div>
       )}
 
-      <ol className="agent-lane__tape" data-testid={`agent-lane-tape-${lane.name}`} aria-label={`Cards ${lane.name} finished`}>
-        {lane.finished.map(({ card, at }) => (
-          <li key={card.id} style={{ opacity: Math.max(TAPE_FLOOR, 1 - (now - at) / TAPE_FADE_MS) }}>
-            <button type="button" className="agent-lane__chip" data-testid={`agent-lane-chip-${card.number}`} onClick={() => onOpenCard(card)}>
-              <span className="agent-lane__check" aria-hidden="true">✓</span>
-              <span className="agent-lane__chip-title">#{card.number} {card.title}</span>
-            </button>
-            <span className="agent-lane__ago">{ago(now - at)}</span>
-          </li>
-        ))}
-      </ol>
+      {columns ? (
+        <ol className="agent-lane__tape agent-lane__trail" data-testid={`agent-lane-tape-${lane.name}`} aria-label={`What ${lane.name} got done, newest first`}>
+          {lane.trail.map((entry, index) => {
+            const { card, at } = entry;
+            const rail = `${index < liveRun ? ' agent-lane__entry--live' : ''}${index + 1 < liveRun ? ' agent-lane__entry--live-next' : ''}`;
+            const style = { '--age': Math.max(TAPE_FLOOR, 1 - (now - at) / TAPE_FADE_MS) } as CSSProperties;
+            if (entry.kind === 'step') {
+              return (
+                <li
+                  key={`${card.id}/${entry.text}`}
+                  className={`agent-lane__entry agent-lane__entry--step${rail}`}
+                  data-testid={`agent-lane-step-${lane.name}`}
+                  data-card={card.number}
+                  style={style}
+                >
+                  <button type="button" className="agent-lane__step" onClick={() => onOpenCard(card)} title={`#${card.number} ${card.title}`}>
+                    <i className="agent-lane__dot" aria-hidden="true" />
+                    <span className="agent-lane__step-body">
+                      <span className="agent-lane__step-text">{entry.text}</span>
+                      <span className="agent-lane__step-ref">#{card.number} · {ago(now - at)}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            }
+            return (
+              <li key={card.id} className={`agent-lane__entry agent-lane__entry--card${rail}`} style={style}>
+                <button type="button" className="agent-lane__chip" data-testid={`agent-lane-chip-${card.number}`} onClick={() => onOpenCard(card)}>
+                  <span className="agent-lane__check" aria-hidden="true">✓</span>
+                  <span className="agent-lane__chip-title">#{card.number} {card.title}</span>
+                </button>
+                <span className="agent-lane__ago">{ago(now - at)}</span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <ol className="agent-lane__tape" data-testid={`agent-lane-tape-${lane.name}`} aria-label={`Cards ${lane.name} finished`}>
+          {lane.finished.map(({ card, at }) => (
+            <li key={card.id} style={{ opacity: Math.max(TAPE_FLOOR, 1 - (now - at) / TAPE_FADE_MS) }}>
+              <button type="button" className="agent-lane__chip" data-testid={`agent-lane-chip-${card.number}`} onClick={() => onOpenCard(card)}>
+                <span className="agent-lane__check" aria-hidden="true">✓</span>
+                <span className="agent-lane__chip-title">#{card.number} {card.title}</span>
+              </button>
+              <span className="agent-lane__ago">{ago(now - at)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
 
       {!columns && nowCard}
     </div>
