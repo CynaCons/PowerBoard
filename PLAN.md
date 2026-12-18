@@ -77,7 +77,7 @@
 - [x] The live demo opens in Lanes on a first visit, keeping a view the visitor chose [agent: claude-opus-5-5]
 - [x] Fix: an open idle lane was squeezed to about 110 px when columns overflowed; now 232 px (REQ-PB-145, T271) [agent: claude-opus-5-5]
 - [x] REQ-PB-146, src/core/demoBoard.test.ts [agent: claude-opus-5-5]
-- [ ] Release v0.7.1 [agent: claude-opus-5-5]
+- [x] Release v0.7.1 (2026-12-18, PR #19) [agent: claude-opus-5-5]
 
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
