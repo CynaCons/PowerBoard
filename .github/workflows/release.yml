@@ -35,6 +35,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      skip: ${{ steps.v.outputs.skip }}
+      tag: ${{ steps.v.outputs.tag }}
+      sha: ${{ steps.v.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -116,3 +120,15 @@ jobs:
           gh release create "$TAG" dist-app/PowerBoard.html powerboard-mcp.tgz \
             --repo "$GITHUB_REPOSITORY" --target "$SHA" \
             --title "PowerBoard $TAG" --generate-notes --latest="$LATEST"
+
+  # The MCP server as a bundle on this release, listed on the MCP Registry.
+  mcp-registry:
+    needs: build
+    if: needs.build.outputs.skip != 'true'
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/mcp-registry.yml
+    with:
+      tag: ${{ needs.build.outputs.tag }}
+      ref: ${{ needs.build.outputs.sha }}

@@ -1,0 +1,98 @@
+name: MCP Registry
+
+# Attaches the MCP server to a GitHub Release as an .mcpb bundle and lists that
+# version on the MCP Registry (registry.modelcontextprotocol.io). Needs no npm
+# or PyPI account: the registry accepts a bundle hosted on a GitHub Release,
+# and signing in is GitHub's own OIDC token.
+#
+# - called by the release workflow after it creates a release;
+# - workflow_dispatch: for a release that exists already. With publish=false it
+#   builds and tests the bundle and touches nothing outside the run.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      ref:
+        type: string
+        default: ""
+      publish:
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release to attach the bundle to, e.g. v1.2.3"
+        type: string
+        required: true
+      publish:
+        description: "Attach the bundle and publish the registry entry"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  mcp-registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      BUNDLE: powerboard.mcpb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Work out the version and whether the registry has it
+        run: |
+          VERSION=$(node -p "require('./mcp/package.json').version")
+          test -n "$VERSION"
+          if [ "$TAG" != "v$VERSION" ]; then echo "this commit is v$VERSION, not $TAG" >&2; exit 1; fi
+          NAME=$(jq -r .name server.json)
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' \
+            "https://registry.modelcontextprotocol.io/v0.1/servers/$(jq -rn --arg n "$NAME" '$n|@uri')/versions/$VERSION")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "LISTED=$([ "$CODE" = 200 ] && echo true || echo false)" >> "$GITHUB_ENV"
+          echo "$NAME $VERSION, registry answers $CODE"
+
+      # A published hash must keep matching its file, so a bundle that is
+      # already on the release is used as it is and never replaced.
+      - name: Build the bundle, or take the one on the release
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > assets.txt
+          if grep -qx "$BUNDLE" assets.txt; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$BUNDLE"
+          else
+            node mcpb/bundle.mjs pack --version "$VERSION" --out "$BUNDLE"
+          fi
+
+      - name: Start the server from the bundle and list its tools
+        run: node mcpb/bundle.mjs smoke --file "$BUNDLE"
+
+      - name: Write the registry entry
+        run: |
+          node mcpb/bundle.mjs entry --server server.json --version "$VERSION" --file "$BUNDLE" \
+            --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$BUNDLE" --out entry.json
+          cat entry.json
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" \
+            | tar xz mcp-publisher
+          ./mcp-publisher validate entry.json
+
+      - name: Attach the bundle to the release
+        if: inputs.publish
+        run: grep -qx "$BUNDLE" assets.txt || gh release upload "$TAG" "$BUNDLE" --repo "$GITHUB_REPOSITORY"
+
+      - name: Publish to the MCP Registry
+        if: inputs.publish && env.LISTED != 'true'
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish entry.json
