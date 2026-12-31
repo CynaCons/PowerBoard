@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "powerboard",
+  "display_name": "PowerBoard",
+  "version": "0.0.0",
+  "description": "Read and update a live PowerBoard task board: cards, checklists, agent claims and notes",
+  "long_description": "PowerBoard is a local-first task board for people and AI agents. This server connects your agent to the board open in your browser. Download PowerBoard.html from https://github.com/CynaCons/PowerBoard/releases/latest, open it and turn on the agent bridge in Settings.",
+  "author": {
+    "name": "CynaCons",
+    "url": "https://github.com/CynaCons"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CynaCons/PowerBoard"
+  },
+  "homepage": "https://cynacons.github.io/PowerBoard/",
+  "documentation": "https://github.com/CynaCons/PowerBoard#readme",
+  "support": "https://github.com/CynaCons/PowerBoard/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server.js"
+      ]
+    }
+  },
+  "tools_generated": true,
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20"
+    }
+  }
+}

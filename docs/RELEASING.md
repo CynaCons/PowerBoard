@@ -113,3 +113,15 @@ Verify both published versions with `npm view powerboard version` and
 client against the downloaded HTML, including a named card write. An npm version
 cannot be overwritten: fix a bad package with a new version, bumping both
 packages together again.
+
+## MCP Registry
+
+`.github/workflows/mcp-registry.yml` runs after every release. It packs the MCP server as `powerboard.mcpb`
+(`mcpb/`), starts it from the bundle to check that it answers, attaches it to the GitHub Release and
+lists that version on the [MCP Registry](https://registry.modelcontextprotocol.io) as
+`io.github.CynaCons/powerboard`. No npm or PyPI account is involved. `server.json` holds the name, title and
+description; the workflow fills in the version, the bundle's URL and its SHA-256.
+
+For a release that exists already, run the workflow by hand with its tag. `publish=false` only builds
+and tests. A registry version can't be changed once published: fix a mistake with a new version.
+`mcpb/bundle.mjs` is the same file in every Power tools repository.

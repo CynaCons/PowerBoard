@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.CynaCons/powerboard",
+  "title": "PowerBoard",
+  "description": "Read and update a live PowerBoard task board: cards, checklists, agent claims and notes",
+  "websiteUrl": "https://cynacons.github.io/PowerBoard/",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/CynaCons/PowerBoard/main/mcpb/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/CynaCons/PowerBoard",
+    "source": "github"
+  },
+  "version": "0.7.1"
+}
