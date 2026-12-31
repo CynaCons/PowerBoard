@@ -138,7 +138,7 @@ export async function saveNow(forceSaveAs = false): Promise<boolean> {
 
   if (!isFSASupported()) {
     downloadFile(html, suggestedName);
-    useAppStore.getState().markSaved(suggestedName);
+    useAppStore.getState().markSaved(suggestedName, file);
     return true;
   }
 
@@ -150,7 +150,9 @@ export async function saveNow(forceSaveAs = false): Promise<boolean> {
   }
 
   currentHandle = handle;
-  useAppStore.getState().markSaved(handle.name);
+  useAppStore.getState().markSaved(handle.name, file);
+  // Someone (often an agent) edited while the file was being written.
+  if (useAppStore.getState().dirty) setTimeout(() => void saveNow(), AUTOSAVE_DEBOUNCE_MS);
   return true;
 }
 
@@ -187,14 +189,14 @@ async function pickFileWithInput(): Promise<{ name: string; text: string } | nul
  */
 export async function openNow(): Promise<boolean> {
   let picked: { name: string; text: string } | null = null;
+  let handle: FileSystemFileHandle | null = null;
 
   if (isFSASupported()) {
     const showOpenFilePicker = pickers().showOpenFilePicker;
     try {
-      const [handle] = (await showOpenFilePicker!({ types: HTML_PICKER_TYPES, multiple: false })) ?? [];
+      [handle = null] = (await showOpenFilePicker!({ types: HTML_PICKER_TYPES, multiple: false })) ?? [];
       if (!handle) return false;
       picked = { name: handle.name, text: await (await handle.getFile()).text() };
-      currentHandle = handle;
     } catch (error) {
       if ((error as { name?: string } | null)?.name !== 'AbortError') {
         console.warn('[PowerBoard] open picker failed:', error);
@@ -212,6 +214,14 @@ export async function openNow(): Promise<boolean> {
     return false;
   }
 
+  if (
+    useAppStore.getState().dirty
+    && !window.confirm('Your unsaved changes will be lost. Open the other file anyway?')
+  ) {
+    return false;
+  }
+
+  currentHandle = handle;
   useAppStore.getState().setFile(file);
   useAppStore.getState().markSaved(picked.name);
   return true;

@@ -264,6 +264,23 @@ body {
   font-size: 13px;
 }
 
+/* ── Restored changes notice ─────────────────────────────────── */
+
+.pb-restored {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--pb-line);
+  background: var(--pb-surface);
+  font-size: 13px;
+}
+
+.pb-restored span {
+  flex: 1 1 240px;
+}
+
 /* ── Settings popover ────────────────────────────────────────── */
 
 .pb-settings {

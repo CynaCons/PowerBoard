@@ -79,6 +79,14 @@
 - [x] REQ-PB-146, src/core/demoBoard.test.ts [agent: claude-opus-5-5]
 - [x] Release v0.7.1 (2026-12-18, PR #19) [agent: claude-opus-5-5]
 
+### v0.7.2 — Nothing lost, nobody uninvited
+**Goal:** Two blockers from the 2026-12-31 readiness assessment, which the owner asked to fix and release: a card added and not yet saved was gone after a reload, and a web page could join the agent bridge as if it were an agent.
+- [x] Unsaved changes are kept in the browser and restored after a reload or a closed tab, with a way back to the saved file (REQ-PB-116) [agent: claude-opus-5-6]
+- [x] An edit made during a save stays unsaved and is saved next; Open asks before it drops unsaved work [agent: claude-opus-5-6]
+- [x] The bridge refuses other web pages, and no browser page can join as an agent (REQ-PB-134) [agent: claude-opus-5-6]
+- [x] MCP dependencies updated: npm audit reports 0 vulnerabilities (cross-spawn, ws) [agent: claude-opus-5-6]
+- [x] Release v0.7.2 (2026-12-31) [agent: claude-opus-5-6]
+
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
 - [ ] PowerScroll: merge C1-C3 branches (feat/powerboard-branding) once the PowerScroll session can pause; then pin powerboard to the v0.1.0 tag

@@ -95,4 +95,16 @@ describe('app store', () => {
     expect(() => adapter.updateBoard('missing', (board) => board)).toThrow();
     expect(() => adapter.createBoard('x', { sectionId: 'nope' })).toThrow();
   });
+
+  it('REQ-PB-116 an edit made while the file was being written stays unsaved', () => {
+    const id = useAppStore.getState().file.boards[0].id;
+    const written = useAppStore.getState().file;
+    useAppStore.getState().updateBoard(id, (board) => ({ ...board, nextNumber: 9 }));
+
+    useAppStore.getState().markSaved('board.html', written);
+    expect(useAppStore.getState().dirty).toBe(true);
+
+    useAppStore.getState().markSaved('board.html', useAppStore.getState().file);
+    expect(useAppStore.getState().dirty).toBe(false);
+  });
 });

@@ -16,8 +16,8 @@ export interface BoardStoreState {
   file: PowerBoardFile;
   dirty: boolean;
   fileName?: string;
-  /** Replace the whole file (open / startup). Loads start clean. */
-  setFile(file: PowerBoardFile): void;
+  /** Replace the whole file (open / startup). Loads start clean unless they carry unsaved work. */
+  setFile(file: PowerBoardFile, dirty?: boolean): void;
   /** Apply an edit to one board. Marks the file dirty. */
   updateBoard(id: string, fn: (current: BoardData) => BoardData): void;
   /** Add a board and return its id. Does NOT change the active board. */
@@ -25,8 +25,11 @@ export interface BoardStoreState {
   renameBoard(id: string, title: string): void;
   deleteBoard(id: string): void;
   setActive(id: string): void;
-  /** Record a successful save: clears dirty and remembers the file name. */
-  markSaved(name: string): void;
+  /**
+   * Record a successful save and remember the file name. Pass the file that was
+   * written: an edit made while it was being written stays unsaved.
+   */
+  markSaved(name: string, saved?: PowerBoardFile): void;
 }
 
 export const useAppStore = create<BoardStoreState>((set) => ({
@@ -34,7 +37,7 @@ export const useAppStore = create<BoardStoreState>((set) => ({
   dirty: false,
   fileName: undefined,
 
-  setFile: (file) => set({ file, dirty: false }),
+  setFile: (file, dirty = false) => set({ file, dirty }),
 
   updateBoard: (id, fn) =>
     set((state) => ({
@@ -81,5 +84,6 @@ export const useAppStore = create<BoardStoreState>((set) => ({
   setActive: (id) =>
     set((state) => ({ file: { ...state.file, activeBoardId: id }, dirty: true })),
 
-  markSaved: (name) => set({ dirty: false, fileName: name }),
+  markSaved: (name, saved) =>
+    set((state) => ({ dirty: saved !== undefined && saved !== state.file, fileName: name })),
 }));

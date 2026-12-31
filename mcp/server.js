@@ -220,20 +220,48 @@ function rejectPending(message) {
 
 // -- Hub mode: own the port, own the app, own the lock -------
 
+/**
+ * Browsers let any website open a socket to this machine and only tell us who
+ * is asking through the Origin header, so the check has to be here.
+ *
+ * Allowed: no Origin (an agent process, not a browser), `null` (the board file
+ * opened from disk), the hosted app, and pages served from this machine.
+ * `null` can also be a sandboxed frame on a website, which is why a page is
+ * never accepted as an agent (see `peer-hello` below).
+ */
+const HOSTED_APP_ORIGIN = 'https://cynacons.github.io';
+const EXTRA_ORIGINS = (process.env.POWERBOARD_ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+function isAllowedOrigin(origin) {
+  if (origin === undefined || origin === 'null' || origin === 'file://') return true;
+  if (origin === HOSTED_APP_ORIGIN || EXTRA_ORIGINS.includes(origin)) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
+}
+
+function verifyClient({ origin, req }) {
+  const from = req.headers.origin ?? origin;
+  if (isAllowedOrigin(from)) return true;
+  log('Refused a connection from ' + from + '. To allow it, set POWERBOARD_ALLOWED_ORIGINS.');
+  return false;
+}
+
 function startHub() {
   return new Promise((resolve, reject) => {
-    const candidate = new WebSocketServer({ host: HOST, port: PORT });
+    const candidate = new WebSocketServer({ host: HOST, port: PORT, verifyClient });
     candidate.on('listening', () => {
       wss = candidate;
       log('Hub: listening on ws://' + HOST + ':' + PORT + ' as "' + AGENT_LABEL + '".');
       resolve(candidate);
     });
     candidate.on('error', (err) => reject(err));
-    candidate.on('connection', (socket) => onHubConnection(socket));
+    candidate.on('connection', (socket, req) => onHubConnection(socket, req.headers.origin !== undefined));
   });
 }
 
-function onHubConnection(socket) {
+function onHubConnection(socket, fromBrowser) {
   let kind = null;
 
   socket.on('message', (raw) => {
@@ -246,6 +274,13 @@ function onHubConnection(socket) {
 
     // A peer announces itself before anything else; the app sends 'hello'.
     if (msg.type === 'peer-hello') {
+      // Peers are Node processes and send no Origin; every browser page does. A
+      // page may only ever be the app, never an agent that issues commands.
+      if (fromBrowser) {
+        log('Refused a web page that tried to join as an agent.');
+        socket.close(1008, 'Agents cannot connect from a web page');
+        return;
+      }
       kind = 'peer';
       peers.set(socket, { agentId: msg.agentId, label: msg.label, connectedAt: Date.now() });
       log('Peer agent "' + msg.label + '" connected. ' + peers.size + ' peer(s).');
