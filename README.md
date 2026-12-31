@@ -58,8 +58,10 @@ is the separate agent-chat tool; PowerBoard tracks work.
 
 Chrome and Edge can save directly through the File System Access API. Choose a
 location on the first save; later edits autosave to that file during the session.
-Other browsers download a new HTML copy on save instead. Keep the saved file:
-an unsaved browser tab is not your backup.
+Other browsers download a new HTML copy on save instead. Until you save, the
+browser keeps a copy of your changes and brings them back after a reload or a
+closed tab. That copy stays on this computer and goes when you clear browser
+data, so the saved file is still your backup.
 
 The sidebar lets you create, rename, delete and switch boards. Cards support
 Markdown descriptions, labels, assignees, checklists, notes and history.
@@ -239,8 +241,9 @@ from the sample board in `site/demo-board.json`; the landing page around it is
 
 PowerBoard is local-first: normal editing works offline and saved boards live
 in your HTML file. The bridge is loopback-only and **off by default**; its toggle
-is a device preference, not shared in the file. It has no authentication, so
-enable it only on a machine you control: local processes can edit while enabled.
+is a device preference, not shared in the file. It refuses
+other web pages but has no password, so enable it only on a machine you control:
+local programs can edit while it is on.
 An HTML board is executable content; only open files from people you trust.
 
 ## License

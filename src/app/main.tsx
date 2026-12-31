@@ -10,13 +10,15 @@ import { App } from './App';
 import { createAppAdapter } from './adapter';
 import { handleServerFrame } from './bridge/client';
 import { emptyFile, readEmbedded } from './fileFormat';
+import { loadWithRecovery } from './recovery';
 import { useAppStore } from './store';
 
 /**
  * Startup load order: the data embedded in this HTML file (opened from disk),
- * else a brand-new file with one empty board (REQ-PB-111).
+ * else a brand-new file with one empty board (REQ-PB-111). Changes an earlier
+ * visit left unsaved come back on top of it (REQ-PB-116).
  */
-useAppStore.getState().setFile(readEmbedded(document) ?? emptyFile());
+loadWithRecovery(readEmbedded(document) ?? emptyFile());
 
 /**
  * E2E hook: lets the Playwright specs run bridge commands and feed server

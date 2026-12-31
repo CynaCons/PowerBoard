@@ -9,6 +9,12 @@ import { Plus, Trash2 } from 'lucide-react';
 import { BoardView } from '../react';
 import { useAppStore } from './store';
 import { openNow, saveNow, startAutoSave } from './save';
+import {
+  dismissRecoveryNotice,
+  restoreSavedFile,
+  startRecovery,
+  useRecoveryStore,
+} from './recovery';
 import { Settings } from './Settings';
 import { initBridge } from './bridge/client';
 // BoardView's own stylesheet, loaded the same way the component loads it.
@@ -24,6 +30,7 @@ export function App() {
   const renameBoard = useAppStore((state) => state.renameBoard);
   const deleteBoard = useAppStore((state) => state.deleteBoard);
   const setActive = useAppStore((state) => state.setActive);
+  const restoredAt = useRecoveryStore((state) => state.restoredAt);
 
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
@@ -38,12 +45,14 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     const stopAutoSave = startAutoSave();
+    const stopRecovery = startRecovery();
     // Dial the agent bridge when the setting is on (REQ-PB-120); the returned
     // unsubscribe keeps the socket in step with the toggle.
     const stopBridgeWatch = initBridge();
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       stopAutoSave();
+      stopRecovery();
       stopBridgeWatch();
     };
   }, []);
@@ -189,6 +198,33 @@ export function App() {
           <span className="pb-topbar__name">{fileName ?? 'Unsaved changes'}</span>
           <Settings />
         </header>
+
+        {restoredAt !== null && (
+          <div className="pb-restored" data-testid="pb-restored" role="status">
+            <span>
+              Restored unsaved changes from {new Date(restoredAt).toLocaleString([], {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })}. Save to keep them in the file.
+            </span>
+            <button
+              type="button"
+              className="pb-button"
+              data-testid="pb-restored-discard"
+              onClick={restoreSavedFile}
+            >
+              Discard them
+            </button>
+            <button
+              type="button"
+              className="pb-button"
+              data-testid="pb-restored-dismiss"
+              onClick={dismissRecoveryNotice}
+            >
+              OK
+            </button>
+          </div>
+        )}
 
         <div className="pb-board-host">
           {active ? (

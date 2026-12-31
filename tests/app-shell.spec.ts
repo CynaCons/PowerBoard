@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -12,6 +12,14 @@ const appUrl = pathToFileURL(appPath).href;
 
 /** Sidebar entries, one `pb-board-item-<id>` per board. */
 const boardItems = () => /^pb-board-item-/;
+
+async function addCard(page: Page, title: string): Promise<void> {
+  await page.getByTestId('board-add-card-todo').click();
+  const input = page.locator('.board-add-input');
+  await input.fill(title);
+  await input.press('Enter');
+  await expect(page.getByText(title, { exact: true })).toBeVisible();
+}
 
 test.beforeAll(() => {
   expect(existsSync(appPath), `${appPath} should exist (npm run build:app)`).toBe(true);
@@ -168,6 +176,70 @@ test.describe('standalone PowerBoard app shell', () => {
     await expect(page.getByTestId('board-title')).toHaveText('Legacy board');
     await expect(page.getByText('Older card', { exact: true })).toBeVisible();
     await expect(page.getByText('Second older card', { exact: true })).toBeVisible();
+  });
+
+  test('REQ-PB-116 unsaved work comes back after a reload', async ({ page }) => {
+    await page.goto(appUrl);
+    await expect(page.getByTestId('pb-restored')).toHaveCount(0);
+    await addCard(page, 'Still unsaved');
+    await page.reload(); // at once: the copy is written on the way out too
+
+    await expect(page.getByText('Still unsaved', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('pb-restored')).toBeVisible();
+    await expect(page.getByTestId('pb-dirty')).toBeVisible();
+
+    // Work on top of the restored board survives as well.
+    await page.getByTestId('pb-restored-dismiss').click();
+    await expect(page.getByTestId('pb-restored')).toHaveCount(0);
+    await addCard(page, 'Second card');
+    await page.reload();
+    await expect(page.getByText('Still unsaved', { exact: true })).toBeVisible();
+    await expect(page.getByText('Second card', { exact: true })).toBeVisible();
+  });
+
+  test('REQ-PB-116 discarding goes back to what the file holds, for good', async ({ page }) => {
+    await page.goto(appUrl);
+    await addCard(page, 'Drop me');
+    await page.reload();
+    await page.getByTestId('pb-restored-discard').click();
+
+    await expect(page.getByText('Drop me', { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('pb-restored')).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId('board-title')).toHaveText('My board');
+    await expect(page.getByTestId('pb-restored')).toHaveCount(0);
+  });
+
+  test('REQ-PB-116 a save removes the copy', async ({ page }) => {
+    // No File System Access API: saving downloads the file.
+    await page.addInitScript(() => {
+      delete (window as unknown as { showSaveFilePicker?: unknown }).showSaveFilePicker;
+    });
+    await page.goto(appUrl);
+    await addCard(page, 'Saved card');
+    const download = page.waitForEvent('download');
+    await page.getByTestId('pb-save').click();
+    await download;
+    await expect(page.getByTestId('pb-dirty')).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId('board-title')).toHaveText('My board');
+    await expect(page.getByTestId('pb-restored')).toHaveCount(0);
+  });
+
+  test('REQ-PB-116 asks before leaving when the browser cannot keep a copy', async ({ page }) => {
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => {
+        throw new Error('QuotaExceededError');
+      };
+    });
+    await page.goto(appUrl);
+    await addCard(page, 'Nowhere to go');
+    const dialog = page.waitForEvent('dialog');
+    const reload = page.reload();
+    const shown = await dialog;
+    expect(shown.type()).toBe('beforeunload');
+    await shown.accept();
+    await reload;
   });
 
   test('REQ-PB-115 the shell follows a dark OS theme', async ({ browser }) => {

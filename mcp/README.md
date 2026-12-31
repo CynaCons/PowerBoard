@@ -139,6 +139,7 @@ you are.
 | `POWERBOARD_BRIDGE_PORT` | `41778` | WebSocket port (loopback only). |
 | `POWERBOARD_BRIDGE_TIMEOUT_MS` | `10000` | How long to wait for the app to answer. |
 | `POWERBOARD_AGENT_NAME` | none (process listed as `unnamed-<id>`) | Your agent name: other agents see it in `LOCKED` errors and `bridge_status`, and it stands in for `me` on board tools. Never generated. |
+| `POWERBOARD_ALLOWED_ORIGINS` | none | Extra web origins the app may be served from, comma separated (`https://notes.example.com`). |
 | `POWERBOARD_LOCK_IDLE_MS` | `10000` | Idle grace before another agent may take the board. |
 | `POWERBOARD_LOCK_MAX_HOLD_MS` | `120000` | After this a holder yields, if anyone is waiting. |
 
@@ -152,9 +153,17 @@ above) rather than dying.
 
 ## Security
 
-The bridge has no authentication. Anything that can reach the port can edit the
-open board, so only enable it on a machine you control. It binds `127.0.0.1`
-and never `0.0.0.0`.
+The bridge binds `127.0.0.1`, never `0.0.0.0`, and has no password: any program
+running on your machine can edit the open board, so only enable it on a machine
+you control.
+
+Websites are kept out by where the connection comes from. Only the app opened
+from disk, the hosted app and pages served from your own machine may connect, and
+no web page can connect as an agent and send commands. One gap is left: a browser
+reports a file from disk and a sandboxed frame on a website the same way, so such
+a frame could still pose as the open board. It would see what agents write until
+you reconnect the real one. Chrome also asks before a public website may reach
+your machine at all.
 
 ## One board app at a time
 
