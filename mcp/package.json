@@ -1,8 +1,8 @@
 {
   "name": "powerboard-mcp",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "type": "module",
-  "description": "MCP server for reading and editing a live PowerBoard task board",
+  "description": "PowerBoard, a task board for people and AI agents: the MCP server that reads and edits it live",
   "main": "server.js",
   "bin": {
     "powerboard-mcp": "server.js"
