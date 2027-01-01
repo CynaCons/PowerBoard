@@ -1,4 +1,4 @@
-# PowerBoard MCP
+# PowerBoard MCP: AI agents on your task board
 
 Lets an agent read and edit a **running PowerBoard**. PowerBoard is a task board
 for people and AI agents: a standalone `PowerBoard.html` you open in a browser.

@@ -87,6 +87,12 @@
 - [x] MCP dependencies updated: npm audit reports 0 vulnerabilities (cross-spawn, ws) [agent: claude-opus-5-6]
 - [x] Release v0.7.2 (2026-12-31) [agent: claude-opus-5-6]
 
+### v0.7.3 — A title that says what it does
+**Goal:** Owner request 2026-12-31: the tool names drown in gaming results when people search. The name stays; every title now says what the tool does, and the family is called "Power Tools for AI agents".
+- [x] "PowerBoard: a task board for people and AI agents" on the site, in the README and as the MCP Registry title [agent: claude-opus-5-6]
+- [x] "Power Tools for AI agents" in the family bar, section, footer and diagram (`site/family/`, same copy in all nine repos) [agent: claude-opus-5-6]
+- [x] Release v0.7.3; no change to how the tool works [agent: claude-opus-5-6]
+
 ## Future (Backlog)
 - [ ] npm publish powerboard + powerboard-mcp 0.1.0 (owner npm login; swap mcp's file:.. dependency for ^0.1.0 first, see docs/RELEASING.md)
 - [ ] PowerScroll: merge C1-C3 branches (feat/powerboard-branding) once the PowerScroll session can pause; then pin powerboard to the v0.1.0 tag

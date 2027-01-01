@@ -2,10 +2,10 @@
   <img src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/marks/board.svg" width="72" height="72" alt="">
 </p>
 
-<h1 align="center">PowerBoard</h1>
+<h1 align="center">PowerBoard: a task board for people and AI agents</h1>
 
 <p align="center">
-  <b>A task board for people and AI agents, in one editable HTML file or your app.</b><br>
+  <b>Cards, lanes and a live view of your agents, in one editable HTML file or your app.</b><br>
   No account, no server: the board, its cards and their history live in the file you save.
 </p>
 
@@ -191,7 +191,7 @@ Load overrides after the library CSS. Built-in light and dark defaults follow
 the OS; `data-pb-theme="light"` or `"dark"` on an ancestor pins the theme.
 See [BoardView.css](src/react/BoardView.css) for the complete token set.
 
-## Part of the Power tools
+## Part of Power Tools for AI agents
 
 PowerBoard is one of nine local-first tools for working with coding agents. Each works on its
 own; together they cover the request, plan, work, talk, review and
@@ -199,7 +199,7 @@ agreement.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/power-tools-dark.svg">
-  <img alt="How the Power tools fit: PowerFlow works out what you mean and guides the work from your words to the answer. PowerPlan holds the plan in PLAN.md and kicks it off to the Agent Board, in a PowerScroll notebook or standalone PowerBoard, and ticks flow back. PowerSpawn starts the agents and puts each one on the board. PowerChannel carries agent conversations, PowerRoadmap presents the plan as a Gantt chart, and PowerConsensus has agents agree on one document, and PowerGit is where you review what the agents changed." src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/power-tools-light.svg" width="100%">
+  <img alt="How Power Tools for AI agents fit together: PowerFlow works out what you mean and guides the work from your words to the answer. PowerPlan holds the plan in PLAN.md and kicks it off to the Agent Board, in a PowerScroll notebook or standalone PowerBoard, and ticks flow back. PowerSpawn starts the agents and puts each one on the board. PowerChannel carries agent conversations, PowerRoadmap presents the plan as a Gantt chart, and PowerConsensus has agents agree on one document, and PowerGit is where you review what the agents changed." src="https://raw.githubusercontent.com/CynaCons/PowerBoard/main/site/family/power-tools-light.svg" width="100%">
 </picture>
 
 | Tool | What it is | With PowerBoard |
